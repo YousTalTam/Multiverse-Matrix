@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiverse Hero Live Draft Matrix</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        body { font-family: 'Rajdhani', 'Cairo', sans-serif; background-color: #020617; background-image: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.9) 0%, rgba(2, 6, 23, 1) 100%); background-size: cover; background-attachment: fixed; }
+        .header-font { font-family: 'Orbitron', 'Cairo', sans-serif; }
+        .comic-border-orange { border: 2px solid #f97316; box-shadow: 0 0 25px rgba(249, 115, 22, 0.3); }
+        .comic-border-blue { border: 2px solid #3b82f6; box-shadow: 0 0 25px rgba(59, 130, 246, 0.3); }
+        .comic-border-red { border: 2px solid #ef4444; box-shadow: 0 0 25px rgba(239, 68, 68, 0.3); }
+        .glass-panel { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .rtl-layout { direction: rtl; font-family: 'Cairo', sans-serif; }
+        .blitz-timer-active { animation: shrinkBar linear forwards; }
+        @keyframes shrinkBar { from { width: 100%; background-color: #34d399; } 50% { background-color: #fbbf24; } to { width: 0%; background-color: #ef4444; } }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-100 flex flex-col items-center justify-between p-4 md:p-6" id="root-body">
+
+    <!-- Universe & Identity Setup Overlay -->
+    <div id="universe-overlay" class="fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-4">
+        <div class="w-full max-w-3xl glass-panel p-6 rounded-2xl comic-border-orange flex flex-col items-center text-center gap-5 max-h-[95vh] overflow-y-auto custom-scroll">
+            <div>
+                <h2 class="text-3xl font-black tracking-wider header-font text-white uppercase data-lang" data-en="Initialize Core Matrix" data-ar="تهيئ مصفوفة البعد الأساسي">Initialize Core Matrix</h2>
+            </div>
+            <div class="w-full max-w-md bg-slate-900/60 p-4 rounded-xl border border-slate-800 text-left" id="input-align-box">
+                <label class="block text-xs uppercase font-bold text-slate-400 header-font tracking-wider mb-2 data-lang" data-en="Set Your Pilot Callsign" data-ar="اختر اسم المستخدم">Set Your Pilot Callsign</label>
+                <input type="text" id="username-identity-input" placeholder="..." class="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-white font-bold tracking-wide focus:outline-none focus:border-amber-500 uppercase">
+            </div>
+
+            <!-- Multiplayer Setup in Menu -->
+            <div class="w-full max-w-md text-left bg-slate-900/40 p-4 rounded-xl border border-slate-800 flex flex-col gap-3">
+                <label class="block text-xs uppercase font-bold text-amber-400 header-font tracking-wider mb-1 data-lang" data-en="Multiplayer Setup (Optional)" data-ar="إعداد اللعب الجماعي (اختياري)">Multiplayer Setup (Optional)</label>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="btn-host-room-overlay" onclick="hostMultiplayerRoom()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-slate-950 font-black rounded header-font tracking-wider text-xs flex-1 data-lang" data-en="HOST LIVE ROOM" data-ar="استضافة غرفة">HOST LIVE ROOM</button>
+                    <div id="host-id-display-overlay" class="hidden font-mono bg-slate-950 px-3 py-2 rounded border border-slate-800 text-amber-400 font-bold select-all text-center flex-1"></div>
+                    <div class="flex gap-2 flex-1">
+                        <input type="text" id="join-room-input-overlay" placeholder="6-DIGIT CODE..." class="bg-slate-950 border border-slate-800 rounded px-2 py-2 text-white focus:outline-none focus:border-slate-700 w-full uppercase tracking-wider text-center text-xs">
+                        <button id="btn-join-room-overlay" onclick="joinMultiplayerRoom('join-room-input-overlay')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded header-font border border-slate-700 data-lang" data-en="JOIN" data-ar="انضمام">JOIN</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Mode Selector -->
+            <div class="w-full text-left bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+                <label class="block text-xs uppercase font-bold text-amber-400 header-font tracking-wider mb-3 data-lang" data-en="Select Combat Protocol (Game Mode)" data-ar="اختر بروتوكول القتال (طور اللعب)">Select Combat Protocol (Game Mode)</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <button onclick="setGameMode('standard')" id="btn-mode-standard" class="p-3 border-2 border-amber-500 bg-amber-950/20 rounded-lg text-left transition relative">
+                        <h4 class="text-sm font-bold text-white header-font data-lang" data-en="STANDARD" data-ar="الطور العادي">STANDARD</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 data-lang" data-en="10 options. Infinite time. Strategic drafting." data-ar="10 خيارات. وقت لا نهائي. تخطيط استراتيجي.">10 options. Infinite time. Strategic drafting.</p>
+                    </button>
+                    <button onclick="setGameMode('blitz')" id="btn-mode-blitz" class="p-3 border border-slate-700 bg-slate-950 rounded-lg text-left transition hover:border-slate-500 relative">
+                        <i class="fa-solid fa-stopwatch absolute top-3 right-3 text-red-500"></i>
+                        <h4 class="text-sm font-bold text-red-400 header-font data-lang" data-en="QUANTUM BLITZ" data-ar="اندفاع الكم (هجوم الوقت)">QUANTUM BLITZ</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 leading-tight data-lang" data-en="Random forced target. 1-tap select. Independent pools. 7s timer." data-ar="هدف عشوائي إجباري. اختيار بضغطة واحدة. لوحة مستقلة. 7 ثوانٍ.">Random forced target. 1-tap select. Independent pools. 7s timer.</p>
+                    </button>
+                    <button onclick="setGameMode('blind')" id="btn-mode-blind" class="p-3 border border-slate-700 bg-slate-950 rounded-lg text-left transition hover:border-slate-500 relative">
+                        <i class="fa-solid fa-eye-slash absolute top-3 right-3 text-purple-500"></i>
+                        <h4 class="text-sm font-bold text-purple-400 header-font data-lang" data-en="BLIND LORE" data-ar="القصة المخفية">BLIND LORE</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 leading-tight data-lang" data-en="Names & Tiers hidden. Draft using only character lore." data-ar="الأسماء والفئات مخفية. اختر بَطلك بناءً على القصة والوصف فقط.">Names & Tiers hidden. Draft using only character lore.</p>
+                    </button>
+                    <button onclick="setGameMode('sabotage')" id="btn-mode-sabotage" class="p-3 border border-slate-700 bg-slate-950 rounded-lg text-left transition hover:border-slate-500 relative">
+                        <i class="fa-solid fa-user-ninja absolute top-3 right-3 text-emerald-500"></i>
+                        <h4 class="text-sm font-bold text-emerald-400 header-font data-lang" data-en="SABOTAGE PROTOCOL" data-ar="بروتوكول التخريب">SABOTAGE PROTOCOL</h4>
+                        <p class="text-[10px] text-slate-400 mt-1 leading-tight data-lang" data-en="Ban 8 heroes at the start. Steal 2 from your opponent at the end." data-ar="احظر 8 أبطال في البداية. اسرق بطلين من خصمك في النهاية.">Ban 8 heroes at the start. Steal 2 from your opponent at the end.</p>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-xl">
+                <button onclick="submitIdentityAndUniverse('dc')" class="p-4 rounded-xl bg-gradient-to-br from-blue-950/40 to-slate-900 border border-blue-500/30 hover:border-blue-400 text-left transition duration-200 relative">
+                    <span class="absolute top-3 right-3 bg-blue-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-full header-font">80 OPTIONS</span>
+                    <span class="text-lg font-black header-font text-blue-400 block mb-1">DC UNIVERSE</span>
+                </button>
+                <button onclick="submitIdentityAndUniverse('marvel')" class="p-4 rounded-xl bg-gradient-to-br from-red-950/40 to-slate-900 border border-red-500/30 hover:border-red-400 text-left transition duration-200 relative">
+                    <span class="absolute top-3 right-3 bg-red-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full header-font">80 OPTIONS</span>
+                    <span class="text-lg font-black header-font text-red-500 block mb-1">MARVEL UNIVERSE</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sabotage: Ban Phase Overlay -->
+    <div id="ban-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+        <div class="w-full max-w-4xl glass-panel p-6 rounded-2xl border border-emerald-500/30 flex flex-col gap-4 max-h-[95vh] overflow-hidden">
+            <div class="text-center">
+                <h2 class="text-2xl font-black header-font text-emerald-400 uppercase data-lang" data-en="SABOTAGE PROTOCOL: BAN PHASE" data-ar="بروتوكول التخريب: مرحلة الحظر">SABOTAGE PROTOCOL: BAN PHASE</h2>
+                <p class="text-xs text-slate-400 mt-1 data-lang" data-en="Select up to 8 characters to ban from this match. Your opponent is doing the same." data-ar="اختر حتى 8 شخصيات لحظرها من هذه المباراة. خصمك يقوم بنفس الشيء.">Select up to 8 characters to ban from this match. Your opponent is doing the same.</p>
+                <div class="mt-3 inline-block bg-slate-900 border border-slate-800 px-4 py-1 rounded-full">
+                    <span class="text-sm font-bold text-white header-font"><span id="ban-count-display">0</span> / 8</span>
+                    <span class="text-xs text-slate-500 uppercase data-lang" data-en="BANNED" data-ar="محظور">BANNED</span>
+                </div>
+            </div>
+            <div id="ban-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 gap-2 overflow-y-auto custom-scroll p-2 border border-slate-800 rounded bg-slate-950/50 flex-grow">
+            </div>
+            <div class="flex justify-between items-center mt-2 border-t border-slate-800 pt-4">
+                <button onclick="confirmBans(true)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded text-sm header-font border border-slate-700 data-lang" data-en="PASS (NO BANS)" data-ar="تخطي (بدون حظر)">PASS (NO BANS)</button>
+                <div class="flex items-center gap-3">
+                    <span id="ban-waiting-msg" class="text-xs text-amber-500 font-bold hidden animate-pulse data-lang" data-en="WAITING FOR OPPONENT..." data-ar="بانتظار الخصم...">WAITING FOR OPPONENT...</span>
+                    <button onclick="confirmBans(false)" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded text-sm header-font tracking-wider data-lang" data-en="LOCK BANS" data-ar="تأكيد الحظر">LOCK BANS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sabotage: Steal Phase Overlay -->
+    <div id="steal-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[60] hidden items-center justify-center p-4">
+        <div class="w-full max-w-3xl glass-panel p-6 rounded-2xl border border-red-500/30 flex flex-col gap-4 max-h-[95vh] overflow-hidden">
+            <div class="text-center">
+                <h2 class="text-2xl font-black header-font text-red-500 uppercase data-lang" data-en="SABOTAGE PROTOCOL: STEAL PHASE" data-ar="بروتوكول التخريب: مرحلة السرقة">SABOTAGE PROTOCOL: STEAL PHASE</h2>
+                <p class="text-xs text-slate-400 mt-1 data-lang" data-en="Select up to 2 of your opponent's drafted heroes. Stealing will SWAP your hero in that category with theirs!" data-ar="اختر حتى بطلين من أبطال خصمك. السرقة ستؤدي إلى تبديل بطلك في تلك الفئة ببطلهم!">Select up to 2 of your opponent's drafted heroes. Stealing will SWAP your hero in that category with theirs!</p>
+                <div class="mt-3 inline-block bg-slate-900 border border-slate-800 px-4 py-1 rounded-full">
+                    <span class="text-sm font-bold text-white header-font"><span id="steal-count-display">0</span> / 2</span>
+                    <span class="text-xs text-red-500 uppercase data-lang" data-en="STEALS SELECTED" data-ar="تم اختيار السرقة">STEALS SELECTED</span>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 overflow-y-auto custom-scroll p-2 flex-grow" id="steal-grid">
+            </div>
+            <div class="flex justify-between items-center mt-2 border-t border-slate-800 pt-4">
+                <button onclick="confirmSteals(true)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded text-sm header-font border border-slate-700 data-lang" data-en="PASS (NO STEALS)" data-ar="تخطي (بدون سرقة)">PASS (NO STEALS)</button>
+                <div class="flex items-center gap-3">
+                    <span id="steal-waiting-msg" class="text-xs text-amber-500 font-bold hidden animate-pulse data-lang" data-en="WAITING FOR OPPONENT..." data-ar="بانتظار الخصم...">WAITING FOR OPPONENT...</span>
+                    <button onclick="confirmSteals(false)" class="px-6 py-2 bg-red-600 hover:bg-red-500 text-white font-black rounded text-sm header-font tracking-wider data-lang" data-en="CONFIRM STEALS" data-ar="تأكيد السرقة">CONFIRM STEALS</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Multiplayer Live Sync Terminal Bar -->
+    <div class="w-full max-w-6xl glass-panel p-3 rounded-xl border-amber-500/20 mb-4 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
+        <div class="flex items-center gap-2">
+            <span class="flex h-2.5 w-2.5 relative">
+                <span id="sync-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-500 opacity-75"></span>
+                <span id="sync-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-600"></span>
+            </span>
+            <span id="network-status-text" class="header-font tracking-wider uppercase font-bold text-slate-400 data-lang" data-en="MULTIPLAYER DISCONNECTED (LOCAL RUN MODE)" data-ar="وضع اللعب الجماعي غير متصل (طور تشغيل محلي)">MULTIPLAYER DISCONNECTED (LOCAL RUN MODE)</span>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button id="btn-host-room" onclick="hostMultiplayerRoom()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-black rounded header-font tracking-wider data-lang" data-en="HOST LIVE ROOM" data-ar="استضافة غرفة">HOST LIVE ROOM</button>
+            <div id="host-id-display" class="hidden font-mono bg-slate-950 px-2 py-1.5 rounded border border-slate-800 text-amber-400 font-bold select-all"></div>
+            <span class="text-slate-600 font-bold data-lang" data-en="OR" data-ar="أو">OR</span>
+            <input type="text" id="join-room-input" placeholder="6-DIGIT CODE..." class="bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-white focus:outline-none focus:border-slate-700 w-36 uppercase tracking-wider text-center">
+            <button id="btn-join-room" onclick="joinMultiplayerRoom('join-room-input')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded header-font border border-slate-700 data-lang" data-en="JOIN" data-ar="انضمام">JOIN</button>
+        </div>
+    </div>
+
+    <!-- Active Structural Header -->
+    <header id="main-header" class="w-full max-w-6xl flex flex-col md:flex-row justify-between items-center gap-4 mb-6 glass-panel p-4 rounded-xl">
+        <div class="flex items-center gap-3">
+            <div id="logo-badge" class="p-2 rounded font-black header-font text-xl transform -rotate-2 bg-slate-700">UNIV</div>
+            <div>
+                <h1 id="title-text" class="text-2xl font-bold tracking-wider header-font text-slate-200">HERO MULTIVERSE MATRIX</h1>
+                <p id="mode-display-text" class="text-xs text-amber-500 font-bold uppercase tracking-widest">STANDARD MODE</p>
+            </div>
+        </div>
+        <div class="flex gap-2 items-center">
+            <button onclick="toggleLanguageCulture()" class="px-3 py-2 bg-amber-500/20 text-amber-400 font-black border border-amber-500/30 rounded text-sm header-font tracking-wider">
+                <i class="fa-solid fa-language mr-1"></i> <span id="lang-btn-text">العربية</span>
+            </button>
+            <button onclick="changeUniverseConfig()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded text-sm header-font border border-slate-700 data-lang" data-en="SWITCH UNIVERSE / MODE" data-ar="تغيير الكون / الطور">SWITCH UNIVERSE / MODE</button>
+            <button onclick="manuallyResetFields()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-500 font-bold rounded text-sm header-font border border-slate-880 data-lang" data-en="RESET FIELD" data-ar="إعادة التعيين">RESET FIELD</button>
+        </div>
+    </header>
+
+    <!-- Operational Core Layout -->
+    <main class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+            <div class="glass-panel p-5 rounded-xl flex flex-col gap-4">
+                <h2 class="text-lg font-bold header-font text-slate-200 border-b border-slate-800 pb-2 flex justify-between items-center">
+                    <span class="data-lang" data-en="SELECTION PREVIEW" data-ar="معاينة الاختيار">SELECTION PREVIEW</span>
+                    <span id="draft-progress" class="text-xs px-2 py-0.5 bg-slate-950 text-slate-400 border border-slate-800 rounded">0/9 SET</span>
+                </h2>
+                <div id="preview-container" class="p-4 rounded-lg bg-slate-950/60 border border-slate-800 text-center py-8">
+                    <i class="fa-solid fa-fingerprint text-4xl text-slate-700 mb-2"></i>
+                    <p class="text-slate-500 text-xs header-font tracking-wider data-lang" data-en="AWAITING MATRIX SELECTION" data-ar="بانتظار تحديد البطل من مصفوفة الاختيار">AWAITING MATRIX SELECTION</p>
+                </div>
+            </div>
+
+            <!-- Global Tier Codex Directory -->
+            <div class="glass-panel p-4 rounded-xl border-slate-800">
+                <h4 class="text-xs font-bold tracking-wider uppercase text-slate-300 mb-3 header-font border-b border-slate-800 pb-1.5 data-lang" data-en="Achievable Tier Rankings" data-ar="تصنيفات المراتب المتاحة">Achievable Tier Rankings</h4>
+                <div class="grid grid-cols-1 gap-1.5 text-[11px] text-slate-400">
+                    <div class="flex justify-between bg-purple-950/20 border border-purple-500/20 p-2 rounded"><span class="text-purple-400 font-bold data-lang" data-en="1. COSMIC OVERLORD" data-ar="١. حاكم كوني">1. COSMIC OVERLORD</span><span>90 - 100</span></div>
+                    <div class="flex justify-between bg-amber-950/20 border border-amber-500/20 p-2 rounded"><span class="text-amber-400 font-bold data-lang" data-en="2. PLANETARY GUARDIAN" data-ar="٢. حامي كوكبي">2. PLANETARY GUARDIAN</span><span>75 - 89</span></div>
+                    <div class="flex justify-between bg-blue-950/20 border border-blue-500/20 p-2 rounded"><span class="text-blue-400 font-bold data-lang" data-en="3. GLOBAL VANGUARD" data-ar="٣. طليعة عالمية">3. GLOBAL VANGUARD</span><span>55 - 74</span></div>
+                    <div class="flex justify-between bg-emerald-950/20 border border-emerald-500/20 p-2 rounded"><span class="text-emerald-400 font-bold data-lang" data-en="4. METROPOLIS PROTECTOR" data-ar="٤. حامي المدينة">4. METROPOLIS PROTECTOR</span><span>35 - 54</span></div>
+                    <div class="flex justify-between bg-slate-900/50 border border-slate-800 p-2 rounded"><span class="text-slate-500 font-bold data-lang" data-en="5. STREET LEVEL VIGILANTE" data-ar="٥. منتقم شوارع محلي">5. STREET LEVEL VIGILANTE</span><span>0 - 34</span></div>
+                </div>
+            </div>
+
+            <!-- Dynamic Room Leaderboard Panel -->
+            <div class="glass-panel p-4 rounded-xl border-amber-500/20 bg-gradient-to-b from-slate-950 to-slate-900">
+                <h4 class="text-xs font-bold tracking-wider uppercase text-amber-400 mb-3 header-font border-b border-slate-800 pb-1.5 flex justify-between items-center">
+                    <span class="data-lang" data-en="LIVE ROOM LEADERBOARD" data-ar="لوحة الصدارة المباشرة للغرفة">LIVE ROOM LEADERBOARD</span>
+                    <i class="fa-solid fa-ranking-star text-amber-500 text-[10px]"></i>
+                </h4>
+                <div id="scoreboard-roster" class="space-y-2"></div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+            <!-- Active Filtered Shared Pool Grid -->
+            <div class="glass-panel p-5 rounded-xl border-slate-800">
+                <!-- Blitz Timer Bar -->
+                <div id="blitz-timer-container" class="w-full h-1.5 bg-slate-900 rounded overflow-hidden hidden mb-3 shadow-[0_0_10px_rgba(239,68,68,0.3)]">
+                    <div id="blitz-timer-bar" class="h-full bg-emerald-400 w-full"></div>
+                </div>
+                <h3 id="pool-label-text" class="text-md font-bold header-font text-slate-300 mb-3 uppercase tracking-wider data-lang" data-en="Active Draft Pool Options" data-ar="خيارات لوحة السحب النشطة">Active Draft Pool Options</h3>
+                <div id="character-pool" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+            </div>
+
+            <!-- Configuration Alignment Target Nodes -->
+            <div class="glass-panel p-5 rounded-xl border-slate-800">
+                <h3 class="text-md font-bold header-font text-slate-300 mb-3 uppercase tracking-wider data-lang" data-en="Composition Alignment Nodes" data-ar="عقد ربط وتشكيل الفريق واختيار الفئات">Composition Alignment Nodes</h3>
+                <div id="slots-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Evaluation Summary Overlay View -->
+    <div id="result-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[70] flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-xl glass-panel p-6 rounded-2xl text-center flex flex-col items-center gap-4 max-h-[90vh] overflow-y-auto">
+            <span class="text-xs text-amber-500 uppercase font-bold tracking-widest header-font data-lang" data-en="Evaluation Matrix Complete" data-ar="اكتمل تحليل مصفوفة التشكيل">Evaluation Matrix Complete</span>
+            <h2 class="text-xl md:text-2xl font-black header-font text-white uppercase data-lang" data-en="DRAFT COMPLETED" data-ar="اكتمل الاختيار">DRAFT COMPLETED</h2>
+            <div class="bg-slate-900 border border-slate-800 px-6 py-4 rounded-xl flex flex-col items-center justify-center w-full max-w-xs">
+                <span id="final-numerical-score" class="text-5xl font-black text-amber-400 header-font tracking-tighter">00</span>
+                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1 data-lang" data-en="YOUR COMPOSITION SCORE" data-ar="نقاط مصفوفة التشكيل">YOUR COMPOSITION SCORE</span>
+            </div>
+            <div id="final-tier-badge" class="py-2.5 px-6 font-black rounded-lg text-sm header-font uppercase bg-slate-800 text-white">---</div>
+            
+            <p id="waiting-message" class="text-slate-400 text-xs max-w-sm leading-relaxed mt-2 font-bold animate-pulse data-lang" data-en="Waiting for other players to finish..." data-ar="بانتظار بقية اللاعبين...">Waiting for other players to finish...</p>
+            
+            <!-- Host Controls -->
+            <div id="host-controls" class="hidden w-full mt-2 border-t border-slate-800 pt-4">
+                <button onclick="hostStartNextRound()" class="w-full py-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-black rounded header-font tracking-wider text-sm transition">START NEXT ROUND</button>
+            </div>
+
+            <div id="summary-slots" class="w-full text-left space-y-1 bg-slate-950/40 p-3 rounded border border-slate-900 text-[11px] mt-2"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentCulture = "en";
+        let gameMode = "standard";
+        let blitzTimerLogic = null;
+        let activeBlitzCategoryId = null;
+        let blitzRoundActive = false; // Prevents auto-start in blitz
+        const BLITZ_SECONDS = 7;
+
+        // Sabotage Mode Variables
+        let globalBannedIds = [];
+        let mySelectedBans = [];
+        let myBansReady = false;
+        let opponentBans = [];
+        let opponentBansReady = false;
+        
+        let myDraftReadyForSteal = false;
+        let opponentDraftReadyForSteal = false;
+        let opponentFinalSlots = {};
+        let mySelectedSteals = [];
+        let myStealsReady = false;
+        let opponentSteals = [];
+        let opponentStealsReady = false;
+
+        const catKeys = ["strength", "speed", "durability", "iq", "combat", "ability", "stamina", "agility", "bmv"];
+
+        // Expanded lore matching 61-80 structure
+        const databases = {
+            dc: [
+                { id: "dc1", name: "Superman", nameAr: "سوبرمان", variant: "Clark Kent", weight: 5, icon: "fa-solid fa-mask", color: "from-blue-600 to-red-600", stats: [5, 5, 5, 4, 4, 4, 5, 3, 2], lore: "The last surviving son of Krypton, raised on Earth. His cellular structure absorbs yellow solar radiation, granting him god-like strength, flight, heat vision, and unbreakable invulnerability to protect his adopted world.", loreAr: "الابن الأخير لكريبتون، نشأ على الأرض. يمتص هيكله الخلوي الإشعاع الشمسي الأصفر ليمنحه قوة إلهية، الطيران، والرؤية الحرارية ومناعة لا تقهر لحماية عالمه المتبنى." },
+                { id: "dc2", name: "Batman", nameAr: "باتمان", variant: "Bruce Wayne", weight: 3, icon: "fa-solid fa-user-ninja", color: "from-slate-800 to-slate-950", stats: [2, 2, 3, 5, 5, 1, 4, 3, 5], lore: "A brooding billionaire who transformed personal tragedy into a lifelong crusade against crime. He utilizes unparalleled detective skills, peak physical conditioning, and cutting-edge tactical gadgets from the shadows.", loreAr: "ملياردير غامض حول مأساته الشخصية إلى حملة صليبية مدى الحياة ضد الجريمة، مستخدماً مهارات تحقيق لا مثيل لها، لياقة بدنية في الذروة، وأدوات تكتيكية متطورة." },
+                { id: "dc3", name: "Wonder Woman", nameAr: "المرأة المعجزة", variant: "Diana Prince", weight: 4, icon: "fa-solid fa-crown", color: "from-red-700 to-yellow-600", stats: [5, 4, 4, 4, 5, 3, 5, 4, 4], lore: "An immortal Amazonian princess and demigod sculpted from clay. She is armed with cosmic war training, the Lasso of Truth, and indestructible bracelets to bridge the world of gods and mortals.", loreAr: "أميرة أمازونية خالدة ونصف إله من الطين، مسلحة بتدريب حرب كوني، وحبل الحقيقة، وأساور لا تقهر لتكون الجسر بين عالم الآلهة والبشر." },
+                { id: "dc4", name: "The Flash", nameAr: "فلاش", variant: "Barry Allen", weight: 5, icon: "fa-solid fa-bolt", color: "from-red-500 to-yellow-500", stats: [2, 5, 2, 3, 3, 4, 5, 5, 2], lore: "A forensic scientist struck by lightning, becoming a living conduit for the Speed Force. He possesses the ability to move, think, and react at speeds that can effortlessly shatter the time barrier.", loreAr: "عالم جنائي ضربه البرق ليصبح قناة حية لقوة السرعة، يمتلك القدرة على التحرك والتفكير والرد بسرعات تحطم حاجز الزمن بكل سهولة." },
+                { id: "dc5", name: "Green Lantern", nameAr: "الفانوس الأخضر", variant: "Hal Jordan", weight: 4, icon: "fa-solid fa-ring", color: "from-green-600 to-emerald-500", stats: [3, 4, 3, 3, 4, 5, 4, 3, 5], lore: "A fearless test pilot chosen by a cosmic ring powered by the Central Battery. He forms solid-light energy constructs manifested purely from his indomitable willpower.", loreAr: "طيار اختبار شجاع اختاره خاتم كوني، يستطيع تشكيل مجسمات طاقة ضوئية صلبة تتجسد بالكامل من قوة إرادته التي لا تقهر." },
+                { id: "dc6", name: "Aquaman", nameAr: "آكوامان", variant: "Arthur Curry", weight: 3, icon: "fa-solid fa-water", color: "from-teal-600 to-amber-600", stats: [4, 3, 4, 3, 5, 4, 4, 3, 4], lore: "The half-human, half-Atlantean monarch of the seven seas. He commands all marine life and wields extreme physical density capable of withstanding crushing oceanic depths.", loreAr: "العاهل نصف البشري ونصف الأطلنطي للبحار السبعة، يأمر جميع أشكال الحياة البحرية ويمتلك صلابة بدنية هائلة قادرة على تحمل أعماق المحيط الساحقة." },
+                { id: "dc7", name: "Martian Manhunter", nameAr: "المطارد المريخي", variant: "J'onn J'onzz", weight: 5, icon: "fa-solid fa-eye", color: "from-emerald-800 to-red-700", stats: [5, 4, 4, 5, 3, 5, 4, 3, 2], lore: "The last surviving Green Martian, carrying immense sorrow and possessing unparalleled telepathy, perfect shapeshifting, and the ability to alter his own atomic density at will.", loreAr: "آخر مريخي أخضر ناجٍ، يحمل حزناً عميقاً ويمتلك قدرات تخاطر لا مثيل لها، وتحولاً شكلياً مثالياً، والقدرة على تغيير كثافته الذرية حسب الرغبة." },
+                { id: "dc8", name: "Cyborg", nameAr: "سايبورغ", variant: "Victor Stone", weight: 3, icon: "fa-solid fa-robot", color: "from-slate-400 to-blue-900", stats: [3, 2, 4, 5, 3, 4, 4, 2, 5], lore: "A brilliant athlete kept alive by being fused with an Apokoliptian Mother Box, transforming him into a technopathic titan capable of interfacing with any digital network in existence.", loreAr: "رياضي لامع تم إبقاؤه حياً عبر دمجه بصندوق أم من أبوكوليبس، مما حوله إلى عملاق تكنولوجي قادر على التفاعل مع أي شبكة رقمية في الوجود." },
+                { id: "dc9", name: "Shazam", nameAr: "شازام", variant: "Billy Batson", weight: 4, icon: "fa-solid fa-cloud-bolt", color: "from-yellow-400 to-red-600", stats: [5, 5, 5, 2, 3, 4, 5, 3, 2], lore: "A pure-hearted foster child who transforms into an adult superhero by shouting a magic word, empowered with the legendary attributes and mythical might of six ancient elders.", loreAr: "طفل يتيم نقي القلب يتحول إلى بطل خارق بالغ بالصراخ بكلمة سحرية، مستمداً قدراته الخارقة وقوته الأسطورية من ستة حكماء قدامى." },
+                { id: "dc10", name: "Green Arrow", nameAr: "السهم الأخضر", variant: "Oliver Queen", weight: 2, icon: "fa-solid fa-location-crosshairs", color: "from-green-850 to-emerald-900", stats: [2, 2, 2, 4, 4, 1, 3, 3, 3], lore: "A billionaire playboy turned rugged survivalist and master marksman. He polices the streets of Star City using a highly customized and incredibly versatile trick-arrow arsenal.", loreAr: "ملياردير مستهتر تحول إلى ناجٍ قاسي ورامي سهام محترف، يحمي شوارع مدينة ستار مستخدماً ترسانة سهام تكتيكية متخصصة ومتعددة الاستخدامات." },
+                { id: "dc11", name: "Nightwing", nameAr: "نايت وينغ", variant: "Dick Grayson", weight: 3, icon: "fa-solid fa-dove", color: "from-blue-500 to-slate-900", stats: [2, 3, 2, 4, 5, 1, 4, 5, 3], lore: "The original Boy Wonder who stepped out of the bat-shadow to become a symbol of hope. He relies on elite acrobatic agility, twin escrima sticks, and brilliant field leadership.", loreAr: "الفتى المعجزة الأصلي الذي خرج من ظل باتمان ليصبح رمزاً للأمل، يعتمد على مرونة بهلوانية نخبوية، وعصي إسكريما المزدوجة، وقيادة ميدانية عبقرية." },
+                { id: "dc12", name: "Black Canary", nameAr: "بلاك كاناري", variant: "Dinah Lance", weight: 3, icon: "fa-solid fa-volume-high", color: "from-yellow-500 to-zinc-900", stats: [2, 2, 2, 3, 5, 3, 3, 4, 2], lore: "A world-class martial artist and relentless hand-to-hand combatant. She can level entire city blocks and shatter reinforced glass using her devastating high-frequency Canary Cry.", loreAr: "مقاتلة من الطراز العالمي في الفنون القتالية والاشتباك اليدوي، يمكنها تسوية أحياء بأكملها بالأرض وتحطيم الزجاج المقوى باستخدام صرختها الصوتية المدمرة." },
+                { id: "dc13", name: "Hawkman", nameAr: "هوكمان", variant: "Carter Hall", weight: 3, icon: "fa-solid fa-dove", color: "from-amber-700 to-yellow-600", stats: [3, 3, 3, 4, 5, 2, 4, 3, 4], lore: "A perpetually reincarnated Egyptian prince armed with an archaic mace and massive winged harness forged from gravity-nullifying Nth metal.", loreAr: "أمير مصري يتجسد باستمرار عبر العصور، مسلح بصولجان قديم ودرع مجنح ضخم مصنوع من معدن التاسع الذي يلغي الجاذبية." },
+                { id: "dc14", name: "Zatanna", nameAr: "زاتانا", variant: "Zatanna Zatara", weight: 4, icon: "fa-solid fa-wand-magic", color: "from-purple-500 to-black", stats: [1, 2, 2, 4, 2, 5, 3, 2, 4], lore: "A glamorous stage illusionist who is secretly one of Earth's most powerful magic users, casting reality-bending spells by speaking words backwards.", loreAr: "لاعبة خفة مسرحية ساحرة وهي في السر من أقوى مستخدمي السحر على الأرض، تلقي تعاويذ تتلاعب بالواقع ببساطة عبر نطق الكلمات بشكل معكوس." },
+                { id: "dc15", name: "John Constantine", nameAr: "جون كونستانتين", variant: "Hellblazer", weight: 3, icon: "fa-solid fa-fire", color: "from-amber-600 to-stone-800", stats: [1, 1, 2, 5, 2, 5, 2, 1, 4], lore: "A cynical, chain-smoking working-class occultist from Liverpool who outsmarts demons and cosmic beings using dark pacts, ancient curses, and sheer cunning trickery.", loreAr: "خبير ماورائيات ساخر ومدخن شره من الطبقة العاملة، يتفوق بذكائه على الشياطين والكيانات الكونية باستخدام عهود مظلمة، لعنات قديمة، وخداع مطلق." },
+                { id: "dc16", name: "The Atom", nameAr: "الذرة", variant: "Ray Palmer", weight: 3, icon: "fa-solid fa-atom", color: "from-blue-600 to-red-500", stats: [2, 2, 2, 5, 2, 5, 3, 4, 4], lore: "A genius physicist who utilizes a customized bio-belt utilizing white dwarf star matter, allowing him to shrink to subatomic levels while retaining his full mass and density.", loreAr: "عالم فيزياء عبقري يستخدم حزاماً حيوياً يعتمد على مادة نجم قزم أبيض، مما يسمح له بالتقلص إلى أحجام دون ذرية مع الاحتفاظ بكتلته وكثافته الكاملة." },
+                { id: "dc17", name: "Firestorm", nameAr: "فايرستورم", variant: "Matrix Fusion", weight: 4, icon: "fa-solid fa-fire-flame-curved", color: "from-orange-500 to-red-600", stats: [3, 4, 3, 4, 2, 5, 4, 3, 2], lore: "The fused conscious matrix of two individuals sharing one nuclear-powered body. He wields the breathtaking power to instantly alter and transmutate atomic structures.", loreAr: "مصفوفة واعية مدمجة لشخصين يتشاركان جسداً يعمل بالطاقة النووية، يمتلك قوة مذهلة لتغيير وتحويل الهياكل والعناصر الذرية بشكل فوري." },
+                { id: "dc18", name: "Doctor Fate", nameAr: "دكتور فيت", variant: "Kent Nelson", weight: 5, icon: "fa-solid fa-graduation-cap", color: "from-blue-700 to-yellow-500", stats: [3, 4, 4, 5, 2, 5, 5, 2, 5], lore: "An agent of the Lords of Order wearing the golden Helmet of Nabu, channeling limitless sorcery to foresee the future and manipulate the fundamental energies of the universe.", loreAr: "عميل لقادة النظام يرتدي خوذة نابو الذهبية، يوجه سحراً لا حدود له لرؤية المستقبل والتلاعب بالطاقات الكونية الأساسية في الكون." },
+                { id: "dc19", name: "Supergirl", nameAr: "سوبرغيرل", variant: "Kara Zor-El", weight: 5, icon: "fa-solid fa-bolt-lightning", color: "from-sky-600 to-red-500", stats: [5, 5, 5, 3, 4, 4, 5, 4, 2], lore: "Superman's older cousin who arrived on Earth chronologically younger. Her untamed Kryptonian physiology often unleashes raw, staggering physical power that rivals or exceeds the Man of Steel.", loreAr: "ابنة عم سوبرمان الأكبر سناً والتي وصلت للأرض وهي الأصغر عمرياً، تطلق فسيولوجيتها الكريبتونية غير المروضة طاقة خامة هائلة تنافس أو تتجاوز رجل الفولاذ." },
+                { id: "dc20", name: "Blue Beetle", nameAr: "الخُنفساء الزرقاء", variant: "Jaime Reyes", weight: 3, icon: "fa-solid fa-bug", color: "from-blue-800 to-cyan-500", stats: [3, 4, 4, 2, 3, 5, 4, 3, 5], lore: "A teenager bonded to an ancient alien Reach Scarab grafted to his spine, generating highly reactive and adaptive bio-mechanical armor and devastating cosmic weaponry.", loreAr: "مراهق مرتبط بجعران فضائي قديم ملتصق بعموده الفقري، يولد دروعاً ميكانيكية حيوية شديدة التفاعل والتكيف وأسلحة كونية مدمرة." },
+                { id: "dc21", name: "Booster Gold", nameAr: "بوستر غولد", variant: "Michael Jon Carter", weight: 2, icon: "fa-solid fa-hourglass-half", color: "from-yellow-400 to-blue-500", stats: [3, 3, 4, 2, 2, 3, 3, 2, 5], lore: "A glory-seeking time-traveler from the 25th century who stole advanced historical tech, using durable force fields and energy blasts to act as a flashy, corporate-sponsored superhero.", loreAr: "مسافر عبر الزمن باحث عن المجد من القرن الـ25 سرق تكنولوجيا تاريخية متطورة، يستخدم حقول قوة متينة لتأدية دور بطل خارق مبهرج ومدعوم تجارياً." },
+                { id: "dc22", name: "Raven", nameAr: "ريـفـن", variant: "Rachel Roth", weight: 4, icon: "fa-solid fa-moon", color: "from-indigo-950 to-purple-900", stats: [2, 2, 3, 4, 2, 5, 4, 2, 3], lore: "The brooding, half-demon daughter of Trigon, burdened by dark apocalyptic magic. She commands her empathic soul-self to teleport, heal, and cast terrifying shadowy projections.", loreAr: "الابنة نصف الشيطانية لـ ترايغون، مثقلة بسحر نهاية العالم المظلم، تتحكم بروحها العاطفية للانتقال الآني، والشفاء، وإسقاط ظلال مرعبة." },
+                { id: "dc23", name: "Starfire", nameAr: "ستارفاير", variant: "Koriand'r", weight: 4, icon: "fa-solid fa-sun", color: "from-orange-500 to-purple-600", stats: [4, 4, 4, 2, 4, 4, 4, 3, 2], lore: "An exiled royal Tamaranian princess whose alien biology converts ultra-violet radiation into blinding, explosive starbolts, fueled passionately by her intense emotional spectrum.", loreAr: "أميرة تامارانية منفية، تحول بيولوجيتها الفضائية الأشعة فوق البنفسجية إلى مقذوفات نجمية متفجرة ومسببة للعمى، مدفوعة بشغف طيفها العاطفي القوي." },
+                { id: "dc24", name: "Beast Boy", nameAr: "بيست بوي", variant: "Garfield Logan", weight: 3, icon: "fa-solid fa-paw", color: "from-emerald-500 to-purple-700", stats: [4, 4, 3, 2, 3, 5, 4, 4, 1], lore: "A green-skinned shapeshifter whose unique cellular makeup allows him to instantly transform into the biological mass and abilities of any known animal, earthly or extraterrestrial.", loreAr: "متحول شكلي ذو بشرة خضراء، يسمح له تركيبه الخلوي الفريد بالتحول الفوري إلى الكتلة البيولوجية وقدرات أي حيوان معروف، أرضي أو فضائي." },
+                { id: "dc25", name: "Red Hood", nameAr: "الرد هود", variant: "Jason Todd", weight: 3, icon: "fa-solid fa-gun", color: "from-red-650 to-zinc-800", stats: [3, 3, 3, 4, 5, 1, 4, 4, 4], lore: "A former Robin brutally murdered and resurrected by the Lazarus Pit, returning as an anti-hero master of lethal martial arts, firearms, and uncompromising tactical violence.", loreAr: "روبن سابق قُتل بوحشية وبُعث من حفرة لازاروس، ليعود كبطل مضاد يتقن الفنون القتالية الفتاكة، والأسلحة النارية، والعنف التكتيكي الذي لا يعرف الرحمة." },
+                { id: "dc26", name: "Batgirl", nameAr: "باتغيرل", variant: "Barbara Gordon", weight: 2, icon: "fa-solid fa-laptop-code", color: "from-purple-800 to-yellow-600", stats: [2, 2, 2, 5, 4, 1, 3, 4, 4], lore: "The immensely brilliant daughter of Gotham's Commissioner, mixing elite computer hacking and deductive investigation with highly-disciplined martial arts to control the urban grid.", loreAr: "الابنة العبقرية لمفوض شرطة غوثام، تمزج بين الاختراق الحاسوبي النخبوي والتحقيق الاستنتاجي مع الفنون القتالية المنضبطة للسيطرة على شبكة المدينة." },
+                { id: "dc27", name: "Plastic Man", nameAr: "الرجل البلاستيكي", variant: "Eel O'Brian", weight: 3, icon: "fa-solid fa-infinity", color: "from-red-500 to-yellow-400", stats: [3, 3, 5, 3, 4, 5, 4, 4, 1], lore: "A former mobster drenched in an unknown acid granting his molecular structure absolute, infinite elasticity, rendering him nearly indestructible and immune to physical trauma.", loreAr: "عضو عصابة سابق غُمر في حمض مجهول منحه مرونة جزيئية مطلقة ولانهائية، مما يجعله غير قابل للتدمير تقريباً ومحصناً ضد الصدمات الجسدية." },
+                { id: "dc28", name: "Swamp Thing", nameAr: "مخلوق المستنقع", variant: "Alec Holland", weight: 5, icon: "fa-solid fa-leaf", color: "from-green-900 to-stone-900", stats: [5, 2, 5, 4, 3, 5, 5, 1, 1], lore: "A tragic scientist reborn as the elemental Avatar of the Green, able to control and manifest his body through all global biome plant matters with devastating force.", loreAr: "عالم مأساوي وُلد من جديد كتجسيد لعنصر البيئة الأخضر، قادر على التحكم بجسده وتشكيله من خلال جميع كتل النباتات الحيوية العالمية بقوة مدمرة." },
+                { id: "dc29", name: "The Question", nameAr: "السؤال", variant: "Vic Sage", weight: 2, icon: "fa-solid fa-user-secret", color: "from-indigo-900 to-slate-900", stats: [2, 2, 2, 5, 3, 1, 3, 2, 2], lore: "A faceless, deeply paranoid investigative journalist and urban vigilante who unravels the world's most convoluted conspiracies through obsessive psychological tracking and deduction.", loreAr: "صحفي استقصائي ومنتقم مدني بلا وجه ومصاب بجنون الارتياب، يفكك أكثر مؤامرات العالم تعقيداً من خلال التتبع النفسي المهووس والاستنتاج الدقيق." },
+                { id: "dc30", name: "Spectre", nameAr: "الطيف", variant: "Aethelwulf / Corrigan", weight: 5, icon: "fa-solid fa-ghost", color: "from-emerald-950 to-stone-100", stats: [5, 5, 5, 4, 3, 5, 5, 3, 3], lore: "The cosmic embodiment of God's Divine Wrath tethered to a human soul. He possesses near-omnipotent magical powers to warp reality and exact terrifying, absolute vengeance.", loreAr: "التجسيد الكوني لغضب الله الإلهي المرتبط بروح بشرية، يمتلك قوى سحرية شبه كلية القدرة لثني الواقع وتنفيذ انتقام مرعب ومطلق لا مفر منه." },
+                { id: "dc31", name: "Batman Beyond", nameAr: "باتمان بيوند", variant: "Terry McGinnis", weight: 3, icon: "fa-solid fa-jet-fighter", color: "from-red-600 to-black", stats: [3, 4, 3, 4, 4, 2, 3, 4, 5], lore: "A rebellious teenager mentored by an elderly Bruce Wayne in a cyberpunk future, donning a highly advanced, strength-enhancing batsuit with cloaking capabilities and rocket boots.", loreAr: "مراهق متمرد يتلقى توجيهاً من بروس واين المسن في مستقبل متطور، يرتدي بدلة وطواط متقدمة تعزز القوة مزودة بقدرات التخفي وأحذية صاروخية." },
+                { id: "dc32", name: "Impulse", nameAr: "إمبالس", variant: "Bart Allen", weight: 4, icon: "fa-solid fa-bolt-lightning", color: "from-white to-darkred", stats: [2, 5, 2, 2, 3, 4, 4, 5, 1], lore: "A hyperactive, unpredictable speedster from the 30th century whose frantic metabolism and direct connection to the Speed Force makes him impossible to track or anticipate.", loreAr: "عداء سريع مفرط النشاط من القرن الثلاثين، عملية الأيض المحمومة لديه واتصاله المباشر بقوة السرعة يجعله مستحيل التتبع أو التنبؤ بحركاته." },
+                { id: "dc33", name: "John Stewart", nameAr: "جون ستيوارت", variant: "Green Lantern", weight: 4, icon: "fa-solid fa-building", color: "from-emerald-700 to-slate-900", stats: [3, 3, 4, 5, 4, 5, 4, 3, 4], lore: "A disciplined US Marine and masterful architect whose Green Lantern energy constructs are never hollow—they are built with precise internal mechanics through sheer mental willpower.", loreAr: "جندي مارينز منضبط ومهندس معماري بارع، مجسمات طاقته الخضراء ليست مجوفة أبداً بل مبنية بميكانيكا داخلية دقيقة من خلال قوة إرادة ذهنية صلبة." },
+                { id: "dc34", name: "Superboy", nameAr: "سوبربوي", variant: "Conner Kent", weight: 4, icon: "fa-solid fa-dna", color: "from-blue-900 to-black", stats: [5, 4, 4, 3, 4, 3, 4, 3, 2], lore: "A brash genetic clone engineered from the DNA of Superman and Lex Luthor, combining Kryptonian brawn with tactile telekinesis that simulates flight and invulnerability.", loreAr: "مستنسخ جيني متهور تمت هندسته من الحمض النووي لسوبرمان وليكس لوثر، يمزج بين القوة الكريبتونية وقدرة التحريك الذهني اللمسي التي تحاكي الطيران." },
+                { id: "dc35", name: "Robin", nameAr: "روبن", variant: "Tim Drake", weight: 2, icon: "fa-solid fa-mask", color: "from-red-600 to-green-600", stats: [2, 2, 2, 5, 4, 1, 3, 4, 3], lore: "The most brilliant analytical mind to ever hold the Robin mantle. He deduced Batman's true identity on his own and uses precise staff-combat algorithms to dismantle opponents.", loreAr: "العقل التحليلي الأكثر عبقرية الذي حمل لقب روبن، استنتج هوية باتمان بنفسه ويستخدم خوارزميات قتال دقيقة بالعصا لتفكيك وإسقاط الخصوم." },
+                { id: "dc36", name: "Damian Wayne", nameAr: "داميان واين", variant: "Robin", weight: 3, icon: "fa-solid fa-r", color: "from-red-700 to-yellow-500", stats: [2, 3, 2, 4, 5, 1, 3, 4, 3], lore: "The genetic son of Batman, fiercely trained since birth by the League of Assassins to be a remorseless killing machine, now fighting a constant internal battle to honor his father's code.", loreAr: "الابن الجيني لباتمان، تدرب بشراسة منذ ولادته من قبل رابطة القتلة ليكون آلة قتل بلا رحمة، يخوض الآن معركة داخلية مستمرة لاحترام مبادئ والده." },
+                { id: "dc37", name: "Donna Troy", nameAr: "دونا تروي", variant: "Wonder Girl", weight: 4, icon: "fa-solid fa-shield", color: "from-red-500 to-blue-600", stats: [5, 4, 4, 3, 5, 2, 5, 3, 3], lore: "A mystic duplicate of Wonder Woman possessing mirroring physical might. Her complex origins grant her incredible resilience, superhuman strength, and unmatched Amazonian spear-combat prowess.", loreAr: "نسخة صوفية من المرأة المعجزة تمتلك قوة بدنية مطابقة، تمنحها أصولها المعقدة مرونة لا تصدق وقوة خارقة وبراعة أمازونية في القتال بالرمح." },
+                { id: "dc38", name: "Kid Flash", nameAr: "كيد فلاش", variant: "Wally West", weight: 4, icon: "fa-solid fa-gauge-high", color: "from-white to-darkred", stats: [2, 5, 2, 3, 3, 3, 4, 5, 1], lore: "The ultimate legacy speedster who fully embraced the Speed Force, tapping directly into the kinetic main-line of time to achieve acceleration speeds that outpace death itself.", loreAr: "وريث السرعة المطلق الذي استوعب قوة السرعة بالكامل، يستغل الخط الحركي للزمن مباشرة لتحقيق تسارع يتجاوز سرعة الموت نفسه." },
+                { id: "dc39", name: "Batwoman", nameAr: "باتوومان", variant: "Kate Kane", weight: 3, icon: "fa-solid fa-crosshairs", color: "from-red-600 to-neutral-900", stats: [2, 2, 3, 4, 5, 1, 4, 3, 4], lore: "A highly decorated military cadet dishonorably discharged, who reinvented herself as an elite urban operative dominating Gotham's underworld using heavy munitions and pure tactical awareness.", loreAr: "طالبة عسكرية مكرمة سُرحت ظلماً، أعادت ابتكار نفسها كعميلة حضرية نخبوية تهيمن على عالم غوثام السفلي باستخدام الذخائر الثقيلة والوعي التكتيكي." },
+                { id: "dc40", name: "Aqualad", nameAr: "أكوالاد", variant: "Kaldur'ahm", weight: 3, icon: "fa-solid fa-bolt", color: "from-red-600 to-black", stats: [3, 3, 3, 4, 4, 4, 4, 3, 3], lore: "The son of Black Manta raised in Atlantis, possessing powerful hydro-kinetic sorcery to shape raw water into dense, electrical-charged weaponry and defensive shielding.", loreAr: "ابن بلاك مانتا الذي نشأ في أتلانتس، يمتلك سحراً مائياً حركياً قوياً لتشكيل المياه الخام إلى أسلحة كثيفة مشحونة بالكهرباء ودروع دفاعية صلبة." },
+                { id: "dc41", name: "Steel", nameAr: "ستيل", variant: "John Henry Irons", weight: 3, icon: "fa-solid fa-hammer", color: "from-slate-400 to-slate-600", stats: [4, 2, 4, 5, 3, 2, 3, 1, 4], lore: "A brilliant weapons engineer seeking redemption, he constructed an imposing kinetic armor suit powered by experimental metallurgy and wields a devastating, high-impact kinetic sledgehammer.", loreAr: "مهندس أسلحة عبقري يسعى للخلاص، صمم بدلة درع حركية مهيبة تعمل بتعدين تجريبي ويحمل مطرقة حركية مدمرة وعالية التأثير." },
+                { id: "dc42", name: "Azrael", nameAr: "عزرائيل", variant: "Jean-Paul Valley", weight: 3, icon: "fa-solid fa-fire", color: "from-red-750 to-yellow-600", stats: [3, 3, 3, 3, 5, 2, 4, 3, 4], lore: "A genetically enhanced assassin brainwashed by a sacred fanatic order. He patrols the night wearing heavy high-tech crusader armor and wields flaming thermal blades to enact absolute purification.", loreAr: "قاتل معزز جينياً تعرض لغسيل دماغ من قبل نظام مقدس متعصب، يجوب الليل مرتدياً دروعاً صليبية عالية التقنية ويحمل شفرات حرارية ملتهبة للتطهير." },
+                { id: "dc43", name: "Blue Beetle", nameAr: "الخُنفساء الزرقاء", variant: "Ted Kord", weight: 2, icon: "fa-solid fa-plane", color: "from-cyan-600 to-blue-700", stats: [2, 2, 2, 5, 3, 1, 3, 3, 4], lore: "A billionaire inventor without superpowers who relies entirely on his sharp intellect, acrobatic agility, and an arsenal of customized, non-lethal gadgets deployed from his Bug-ship.", loreAr: "ملياردير مخترع بلا قوى خارقة يعتمد كلياً على ذكائه الحاد، ومرونته البهلوانية، وترسانة من الأدوات غير المميتة المنشورة من مركبته الحشرية." },
+                { id: "dc44", name: "Stargirl", nameAr: "ستارغيرل", variant: "Courtney Whitmore", weight: 3, icon: "fa-solid fa-wand-magic-sparkles", color: "from-blue-600 to-yellow-400", stats: [2, 3, 3, 3, 3, 4, 3, 3, 4], lore: "A vibrant teenage legacy hero wielding the ancient Cosmic Staff, which grants her anti-gravity flight, energy manipulation, and highly condensed stellar shooting star projections.", loreAr: "بطلة مراهقة حيوية تحمل العصا الكونية القديمة، والتي تمنحها طيراناً مضاداً للجاذبية، وتلاعباً بالطاقة، ومقذوفات نجمية مكثفة كشهب منيرة." },
+                { id: "dc45", name: "Huntress", nameAr: "هونتريس", variant: "Helena Bertinelli", weight: 2, icon: "fa-solid fa-cross", color: "from-purple-900 to-zinc-950", stats: [2, 2, 2, 4, 4, 1, 3, 3, 3], lore: "A former mafia princess turned relentless vigilante, specializing in expert crossbow archery, ruthless hand-to-hand combat, and navigating the darkest corridors of urban warfare.", loreAr: "أميرة مافيا سابقة تحولت إلى منتقمة لا ترحم، متخصصة في الرماية الدقيقة بالقوس، والقتال اليدوي العنيف، والملاحة في أحلك أروقة الحروب الحضرية." },
+                { id: "dc46", name: "Fire", nameAr: "فاير", variant: "Beatriz da Costa", weight: 3, icon: "fa-solid fa-fire-flame-simple", color: "from-green-500 to-emerald-600", stats: [2, 3, 3, 3, 2, 5, 3, 3, 1], lore: "A former Brazilian intelligence agent exposed to pyroplasmic energy, granting her the ability to transform into green plasma and bombard her enemies with emerald-colored hellfire.", loreAr: "عميلة استخبارات برازيلية سابقة تعرضت لطاقة بيروبلازمية، مما منحها القدرة على التحول لبلازما خضراء وقصف أعدائها بنيران جهنمية زمردية اللون." },
+                { id: "dc47", name: "Ice", nameAr: "آيس", variant: "Tora Olafsdotter", weight: 3, icon: "fa-solid fa-snowflake", color: "from-sky-300 to-blue-400", stats: [2, 3, 3, 2, 2, 5, 3, 3, 1], lore: "A gentle Norse princess harboring severe mutant cryokinetic abilities, capable of flash-freezing atmospheric moisture to create towering ice walls and sub-zero blizzards.", loreAr: "أميرة نرويجية لطيفة تمتلك قدرات تجميد متحولة شديدة، قادرة على التجميد الفوري لرطوبة الجو لإنشاء جدران جليدية شاهقة وعواصف ثلجية مميتة." },
+                { id: "dc48", name: "Katana", nameAr: "كاتانا", variant: "Tatsu Yamashiro", weight: 3, icon: "fa-solid fa-mask", color: "from-white to-red-600", stats: [2, 3, 2, 3, 5, 3, 4, 4, 4], lore: "A stoic samurai master wielding the Soultaker—a mystical blade that eternally traps the conscious souls of everyone it slays, allowing her to commune with the fallen.", loreAr: "سيدة ساموراي رصينة تحمل سيف 'سول تيكر'—وهو نصل صوفي يحبس أرواح كل من يقتله إلى الأبد، مما يسمح لها بالتواصل مع من سقطوا أمامها." },
+                { id: "dc49", name: "Deadman", nameAr: "ديدمان", variant: "Boston Brand", weight: 3, icon: "fa-solid fa-ghost", color: "from-red-600 to-white", stats: [1, 2, 5, 3, 3, 5, 5, 4, 1], lore: "A murdered trapeze artist cursed to wander as a ghost, possessing the eerie ability to temporarily inhabit and fully control the bodies of the living to fight cosmic injustices.", loreAr: "لاعب سيرك مقتول لُعن بالتجول كشبح، يمتلك قدرة مخيفة على سكن أجساد الأحياء والسيطرة عليها بالكامل مؤقتاً لمحاربة المظالم الكونية." },
+                { id: "dc50", name: "Etrigan", nameAr: "إتريغان", variant: "Demon", weight: 4, icon: "fa-solid fa-fire", color: "from-yellow-600 to-red-700", stats: [5, 3, 5, 3, 4, 5, 5, 2, 3], lore: "A terrifying infernal demon bound to a human host since the days of Camelot. He unleashes colossal hellfire blasts and brute strength, driven by archaic rhyming incantations.", loreAr: "شيطان جهنمي مرعب مرتبط بمضيف بشري منذ أيام كاميلوت. يطلق انفجارات نارية جهنمية وقوة غاشمة مدفوعة بتعاويذ موزونة قديمة مقفاة." },
+                { id: "dc51", name: "Orion", nameAr: "أوريون", variant: "New God", weight: 5, icon: "fa-solid fa-jet-fighter", color: "from-red-600 to-slate-700", stats: [5, 4, 5, 3, 5, 4, 5, 3, 4], lore: "The biological son of Darkseid raised by Highfather. He is a fierce New God warrior who violently channels his internal, suppressed rage to overcome the most massive planetary threats.", loreAr: "الابن البيولوجي لداركسايد الذي رباه الآب الأعلى. هو محارب شرس من الآلهة الجدد يوجه غضبه الداخلي المكبوت بعنف للتغلب على التهديدات الكوكبية الهائلة." },
+                { id: "dc52", name: "Mister Miracle", nameAr: "مستر ميركل", variant: "Scott Free", weight: 4, icon: "fa-solid fa-unlock-keyhole", color: "from-red-600 to-green-600", stats: [3, 4, 3, 5, 4, 4, 4, 5, 5], lore: "The universe's ultimate escape artist who traded childhoods on Apokolips. He utilizes unfathomable Mother Box tech to bypass any physical or dimensional confinement.", loreAr: "فنان الهروب المطلق في الكون والذي تمت مقايضته في طفولته. يستخدم تكنولوجيا الصندوق الأم الغامضة لتجاوز أي قيود مادية أو أبعاد مكانية وزمانية." },
+                { id: "dc53", name: "Big Barda", nameAr: "بيغ باردا", variant: "Warrior", weight: 4, icon: "fa-solid fa-shield", color: "from-blue-600 to-yellow-500", stats: [5, 3, 4, 3, 5, 2, 4, 2, 4], lore: "A defected commander of the Female Furies bred for warfare on Apokolips. She dominates the battlefield with unmatched combat prowess and her devastating Mega-Rod weapon.", loreAr: "قائدة منشقة عن 'غاضبات أبوكوليبس' نشأت من أجل الحروب. تهيمن على ساحة المعركة ببراعة قتالية لا تضاهى وسلاحها المدمر 'الميغا-رود'." },
+                { id: "dc54", name: "Static", nameAr: "ستاتيك", variant: "Virgil Hawkins", weight: 3, icon: "fa-solid fa-bolt", color: "from-purple-600 to-yellow-400", stats: [2, 3, 2, 4, 3, 5, 3, 4, 2], lore: "A teenage electromagnetic powerhouse mutated by the Big Bang incident, able to effortlessly manipulate raw electrical currents, levitate metal, and project vast energy fields.", loreAr: "مراهق بقوة كهرومغناطيسية هائلة تحول إثر حادثة كبرى، قادر بسهولة على التلاعب بالتيارات الكهربائية، ورفع المعادن، وإسقاط حقول طاقة شاسعة." },
+                { id: "dc55", name: "Vixen", nameAr: "فيكسن", variant: "Mari McCabe", weight: 3, icon: "fa-solid fa-paw", color: "from-amber-500 to-yellow-600", stats: [4, 4, 3, 3, 4, 4, 4, 4, 3], lore: "An internationally renowned supermodel who harnesses the ancient Tantu Totem, allowing her to flawlessly mimic the physical abilities and raw instincts of any animal on Earth.", loreAr: "عارضة أزياء عالمية تستخدم قلادة تانتو القديمة، مما يسمح لها بمحاكاة القدرات البدنية والغرائز الخام لأي حيوان على وجه الأرض بلا عيوب." },
+                { id: "dc56", name: "Dr. Mid-Nite", nameAr: "دكتور ميد نايت", variant: "Charles McNider", weight: 2, icon: "fa-solid fa-moon", color: "from-black to-emerald-800", stats: [2, 2, 2, 5, 3, 2, 3, 2, 3], lore: "A blind medical prodigy who sees perfectly only in pitch darkness, utilizing specialized blackout bombs and his medical expertise to neutralize criminals in complete, absolute blackness.", loreAr: "طبيب عبقري أعمى يرى بوضوح تام فقط في الظلام الدامس، يستخدم قنابل التعتيم المتخصصة وخبرته الطبية لتحييد المجرمين في العتمة المطلقة." },
+                { id: "dc57", name: "Hourman", nameAr: "هورمان", variant: "Rex Tyler", weight: 3, icon: "fa-solid fa-hourglass", color: "from-yellow-500 to-black", stats: [4, 4, 4, 4, 3, 2, 2, 3, 3], lore: "A brilliant biochemist who invented Miraclo, a highly addictive chemical formula that grants him exactly one hour of devastating, unstoppable superhuman strength and speed.", loreAr: "عالم كيمياء حيوية عبقري اخترع مادة 'ميراكلو'، وهي تركيبة تمنحه بالضبط ساعة واحدة من القوة والسرعة الخارقة المدمرة التي لا يمكن إيقافها." },
+                { id: "dc58", name: "Sandman", nameAr: "ساند مان", variant: "Wesley Dodds", weight: 2, icon: "fa-solid fa-user-secret", color: "from-stone-700 to-green-900", stats: [2, 2, 2, 4, 3, 2, 3, 2, 3], lore: "A mysterious fedora-wearing vigilante tormented by prophetic nightmares, utilizing a specialized gas gun to put urban criminals to sleep while he navigates his trench-coated crime-fighting.", loreAr: "منتقم غامض يرتدي قبعة ويعاني من كوابيس تنبؤية، يستخدم مسدس غاز متخصص لتنويم مجرمي المدينة أثناء خوضه معاركه مرتدياً معطفه الطويل." },
+                { id: "dc59", name: "Wildcat", nameAr: "وايلد كات", variant: "Ted Grant", weight: 2, icon: "fa-solid fa-hand-fist", color: "from-zinc-800 to-slate-950", stats: [3, 2, 4, 2, 5, 1, 4, 2, 1], lore: "An old-school, gritty heavyweight boxing legend magically granted nine lives, relying purely on his fierce pugilistic tenacity and iron jaw to train generations of younger heroes.", loreAr: "أسطورة الملاكمة للوزن الثقيل صاحب التسع حيوات السحرية، يعتمد تماماً على مثابرته الشرسة في اللكم وفكه الحديدي لتدريب أجيال من الأبطال الشبان." },
+                { id: "dc60", name: "Power Girl", nameAr: "باور غيرل", variant: "Kara Zor-L", weight: 5, icon: "fa-solid fa-bolt-lightning", color: "from-white to-red-500", stats: [5, 5, 5, 3, 4, 4, 5, 4, 2], lore: "An older, more aggressive Kryptonian from a parallel universe who crashes through obstacles with mature solar-fueled strength, unyielding confidence, and devastating multiversal power.", loreAr: "كريبتونية أكبر سناً وأكثر عدوانية من كون موازٍ، تحطم العقبات بقوة شمسية ناضجة، وثقة لا تتزعزع، وطاقة أكوان متعددة مدمرة." },
+                { id: "dc61", name: "Lex Luthor", nameAr: "ليكس لوثر", variant: "Villain", weight: 4, icon: "fa-solid fa-dna", color: "from-green-600 to-purple-800", stats: [4, 3, 4, 5, 3, 3, 3, 2, 5], lore: "A bald, billionaire CEO genius harboring a xenophobic vendetta against Kryptonians, battling gods in his green-and-purple warsuit.", loreAr: "ملياردير عبقري أصلع يحمل ضغينة وكراهية للأجانب الكريبتونيين، يقاتل الآلهة مرتدياً درعه الآلي الأخضر والبنفسجي المتطور." },
+                { id: "dc62", name: "The Joker", nameAr: "الجوكر", variant: "Villain", weight: 3, icon: "fa-solid fa-masks-theater", color: "from-purple-700 to-green-500", stats: [1, 2, 2, 5, 3, 3, 3, 3, 4], lore: "The chaotic, green-haired Clown Prince of Crime with a chilling grin, leaving a trail of weaponized laughing gas and madness.", loreAr: "أمير الجريمة المهرج الفوضوي ذو الشعر الأخضر والابتسامة المرعبة، يترك وراءه دماراً من غاز الضحك السام والجنون المطلق." },
+                { id: "dc63", name: "Deathstroke", nameAr: "ديثستروك", variant: "Anti-hero", weight: 3, icon: "fa-solid fa-crosshairs", color: "from-orange-500 to-slate-900", stats: [3, 4, 4, 5, 5, 2, 4, 4, 4], lore: "An eye-patched super-soldier mercenary and the world's deadliest assassin, wielding twin swords and unmatched tactical combat skills.", loreAr: "جندي خارق ومرتزق ذو رقعة عين، يُعد القاتل الأبرع في العالم، يتقن استخدام السيوف المزدوجة ومهارات القتال التكتيكية التي لا تضاهى." },
+                { id: "dc64", name: "Darkseid", nameAr: "داركسايد", variant: "Villain", weight: 5, icon: "fa-solid fa-eye-low-vision", color: "from-slate-800 to-red-700", stats: [5, 3, 5, 5, 5, 5, 5, 1, 5], lore: "The towering, rocky-skinned Tyrannical Lord of Apokolips seeking the Anti-Life Equation, firing unavoidable Omega Beams from his glowing eyes.", loreAr: "الطاغية الضخم ذو البشرة الصخرية وحاكم كوكب أبوكوليبس، يبحث عن معادلة مضاد الحياة ويطلق أشعة أوميغا الحارقة التي لا يمكن تفاديها من عينيه المتوهجتين." },
+                { id: "dc65", name: "Harley Quinn", nameAr: "هارلي كوين", variant: "Anti-hero", weight: 3, icon: "fa-solid fa-hammer", color: "from-red-600 to-black", stats: [2, 3, 2, 4, 4, 1, 3, 4, 3], lore: "A bubbly former Arkham psychiatrist turned unpredictable acrobatic anti-hero, easily recognized by her pigtails and massive wooden mallet.", loreAr: "طبيبة نفسية سابقة في أركام تحولت إلى بطلة مضادة بهلوانية ومرحة لا يمكن التنبؤ بأفعالها، تُعرف بضفائرها ومطرقتها الخشبية العملاقة." },
+                { id: "dc66", name: "Reverse-Flash", nameAr: "ريفرس فلاش", variant: "Villain", weight: 5, icon: "fa-solid fa-bolt-lightning", color: "from-yellow-400 to-red-600", stats: [2, 5, 2, 5, 3, 5, 5, 5, 3], lore: "A yellow-suited time-traveling speedster from the future fueled by pure hatred, generating the Negative Speed Force to torment his rivals.", loreAr: "عداء يرتدي بدلة صفراء يسافر عبر الزمن من المستقبل مدفوع بكراهية نقية، يولد قوة السرعة السلبية لتعذيب خصومه بلا رحمة." },
+                { id: "dc67", name: "Black Adam", nameAr: "بلاك آدم", variant: "Anti-hero", weight: 5, icon: "fa-solid fa-bolt", color: "from-stone-900 to-yellow-500", stats: [5, 5, 5, 4, 5, 5, 5, 4, 3], lore: "An ancient Egyptian ruler granted god-like magical powers by the wizard Shazam, dispensing ruthless, uncompromising, and lethal justice.", loreAr: "حاكم مصري قديم مُنح قوى سحرية تشبه قوى الآلهة من الساحر شازام، يوزع عدالة قاسية، فتاكة، ولا تعرف معنى الرحمة." },
+                { id: "dc68", name: "Sinestro", nameAr: "سينسترو", variant: "Villain", weight: 4, icon: "fa-solid fa-ring", color: "from-yellow-500 to-black", stats: [3, 4, 3, 4, 4, 5, 4, 3, 5], lore: "A magenta-skinned former Green Lantern who forged the first Yellow Ring, mastering the emotional spectrum of pure fear to control the universe.", loreAr: "فانوس أخضر سابق ذو بشرة أرجوانية قام بصياغة أول خاتم أصفر، يتقن الطيف العاطفي للخوف النقي للسيطرة على الكون بقبضة من حديد." },
+                { id: "dc69", name: "Poison Ivy", nameAr: "بويزن آيفي", variant: "Villain", weight: 3, icon: "fa-solid fa-leaf", color: "from-green-600 to-emerald-800", stats: [2, 2, 3, 4, 2, 5, 3, 2, 3], lore: "A green-skinned botanical extremist who communicates with plant life, using mind-controlling pheromones and deadly toxic kisses.", loreAr: "متطرفة نباتية ذات بشرة خضراء تتواصل مع الحياة النباتية، تستخدم فيرمونات للسيطرة على العقول وقبلات سامة ومميتة لأعدائها." },
+                { id: "dc70", name: "Brainiac", nameAr: "برينياك", variant: "Villain", weight: 5, icon: "fa-solid fa-network-wired", color: "from-green-500 to-slate-800", stats: [4, 3, 4, 5, 3, 5, 4, 2, 5], lore: "A cold, calculating, green-skinned alien cyborg with nodes on his head, who shrinks and bottles entire cities to hoard universal knowledge.", loreAr: "سايبورغ فضائي أخضر البشرة بارد وحاسب، يمتلك عقداً إلكترونية على رأسه، يقوم بتصغير وحفظ مدن بأكملها لاكتناز المعرفة الكونية." },
+                { id: "dc71", name: "Bane", nameAr: "بين", variant: "Villain", weight: 4, icon: "fa-solid fa-syringe", color: "from-green-500 to-stone-900", stats: [5, 3, 4, 5, 5, 2, 4, 2, 3], lore: "A brilliant tactical mastermind and massive brute force juggernaut wearing a luchador mask, famously pumped full of the super-steroid Venom.", loreAr: "عقل مدبر تكتيكي عبقري وقوة غاشمة هائلة يرتدي قناع مصارع، يشتهر بكونه مدعوماً ومضخماً بالمنشط الكيميائي الخارق 'فينوم'." },
+                { id: "dc72", name: "Red Tornado", nameAr: "ريد تورنيدو", variant: "Superhero", weight: 4, icon: "fa-solid fa-tornado", color: "from-red-600 to-yellow-500", stats: [3, 4, 4, 3, 3, 5, 5, 4, 2], lore: "A red-and-gold sentient android inhabited by a wind elemental, capable of flying and generating massive localized cyclones.", loreAr: "آلي واعي باللونين الأحمر والذهبي يسكنه عنصر الرياح، قادر على الطيران وتوليد أعاصير وزوابع محلية هائلة لصد الأعداء." },
+                { id: "dc73", name: "Lobo", nameAr: "لوبو", variant: "Anti-hero", weight: 4, icon: "fa-solid fa-motorcycle", color: "from-slate-800 to-zinc-950", stats: [5, 4, 5, 2, 5, 3, 5, 2, 4], lore: "A pale-skinned, red-eyed intergalactic bounty hunter with a foul mouth, an immortal healing factor, and a massive skull-adorned space motorcycle.", loreAr: "صائد جوائز بين المجرات ذو بشرة شاحبة وعيون حمراء ولسان سليط، يمتلك عامل شفاء خالد، ويركب دراجة نارية فضائية مزينة بجماجم." },
+                { id: "dc74", name: "Two-Face", nameAr: "ذو الوجهين", variant: "Villain", weight: 2, icon: "fa-solid fa-coins", color: "from-slate-100 to-purple-900", stats: [2, 2, 2, 4, 3, 1, 3, 2, 3], lore: "A disfigured former district attorney wearing a split suit, obsessed with duality and chance, leaving life-or-death decisions to a flipped coin.", loreAr: "مدعي عام سابق نصف وجهه مشوه يرتدي بدلة منقسمة، مهووس بالازدواجية والصدفة، يترك قرارات الحياة أو الموت لعملة معدنية يرميها." },
+                { id: "dc75", name: "Ra's al Ghul", nameAr: "رأس الغول", variant: "Villain", weight: 3, icon: "fa-solid fa-dungeon", color: "from-emerald-900 to-stone-800", stats: [2, 3, 2, 5, 5, 2, 4, 3, 4], lore: "The immortal, aristocratic leader of the League of Assassins, using the restorative green Lazarus Pits to survive centuries and 'purify' the Earth.", loreAr: "القائد الأرستقراطي الخالد لرابطة القتلة، يستخدم مياه حفر لازاروس الخضراء للعيش لقرون وسعيه الدائم لـ'تطهير' الأرض من الفساد." },
+                { id: "dc76", name: "Scarecrow", nameAr: "الفزاعة", variant: "Villain", weight: 3, icon: "fa-solid fa-crow", color: "from-amber-900 to-stone-900", stats: [1, 2, 2, 5, 2, 4, 2, 2, 3], lore: "An obsessive ex-professor of psychology wearing a ragged burlap mask, using weaponized hallucinogenic gas to manifest his victims' worst phobias.", loreAr: "أستاذ علم نفس سابق يرتدي قناعاً من الخيش الممزق، يستخدم غاز الخوف المهلوس كسلاح لتجسيد أسوأ مخاوف ضحاياه." },
+                { id: "dc77", name: "Captain Cold", nameAr: "كابتن كولد", variant: "Villain", weight: 3, icon: "fa-solid fa-snowflake", color: "from-sky-300 to-blue-800", stats: [2, 2, 2, 4, 3, 4, 3, 2, 4], lore: "The strict-coded, parka-wearing leader of the Rogues, wielding a custom-built cryo-weapon that completely stops atomic motion.", loreAr: "القائد الصارم لعصابة الروجز يرتدي معطفاً شتوياً ونظارات ثلجية، يحمل سلاحاً تجميدياً مخصصاً يوقف الحركة الذرية تماماً للوصول للصفر المطلق." },
+                { id: "dc78", name: "Mera", nameAr: "ميرا", variant: "Superhero", weight: 4, icon: "fa-solid fa-water", color: "from-emerald-600 to-teal-800", stats: [4, 4, 4, 3, 4, 5, 4, 3, 3], lore: "A fierce, red-haired Xebel warrior and Queen of Atlantis, manipulating hard-water constructs and dehydrating opponents at will.", loreAr: "محاربة شرسة ذات شعر أحمر من زيبيل وملكة أتلانتس، تتلاعب بهياكل المياه الصلبة وتستطيع تجفيف السوائل من أجساد خصومها." },
+                { id: "dc79", name: "Gorilla Grodd", nameAr: "غوريلا غرود", variant: "Villain", weight: 4, icon: "fa-solid fa-brain", color: "from-stone-700 to-zinc-900", stats: [5, 3, 4, 5, 4, 5, 4, 3, 2], lore: "A hyper-intelligent, telepathic giant ape originating from Gorilla City, using brutal primate strength and psychic mind control to dominate.", loreAr: "قرد عملاق شديد الذكاء والتخاطر ينحدر من مدينة الغوريلا الخفية، يستخدم قوة الرئيسيات الغاشمة والسيطرة الذهنية لقهر البشرية." },
+                { id: "dc80", name: "Catwoman", nameAr: "المرأة القطة", variant: "Anti-hero", weight: 2, icon: "fa-solid fa-cat", color: "from-zinc-900 to-black", stats: [2, 3, 2, 4, 4, 1, 4, 5, 3], lore: "A world-class, leather-clad cat burglar and master of stealth, utilizing razor-sharp claws, a bullwhip, and complex moral ambiguity.", loreAr: "لصة عالمية وسيدة التخفي ترتدي زياً جلدياً أسود، تستخدم مخالب حادة جداً وسوطاً، وتتميز بغموض أخلاقي معقد يجذبها للخير والشر معاً." }
+            ],
+            marvel: [
+                { id: "m1", name: "Iron Man", nameAr: "آيرون مان", variant: "Tony Stark", weight: 4, icon: "fa-solid fa-robot", color: "from-red-600 to-yellow-500", stats: [4, 4, 4, 5, 3, 4, 4, 3, 5], lore: "A brilliant billionaire inventor who forged a high-tech modular cybernetic armor, turning his own genius into a formidable arsenal of repulsor blasts and tactical flight.", loreAr: "ملياردير ومخترع عبقري صمم درعاً سيبرانياً معيارياً عالي التقنية، ليحول عبقريته إلى ترسانة هائلة من صدمات الطاقة والطيران التكتيكي." },
+                { id: "m2", name: "Captain America", nameAr: "كابتن أمريكا", variant: "Steve Rogers", weight: 2, icon: "fa-solid fa-shield-halved", color: "from-blue-700 to-red-500", stats: [3, 3, 3, 5, 5, 1, 5, 3, 4], lore: "A frail patriot enhanced by the Super Soldier Serum into the pinnacle of human perfection. He wields an indestructible vibranium shield and leads with absolute moral resolve.", loreAr: "وطني نحيل تم تعزيزه بمصل الجندي الخارق ليصل إلى قمة الكمال البشري. يحمل درعاً من الفايبرانيوم لا يقهر ويقود بعزيمة أخلاقية مطلقة." },
+                { id: "m3", name: "Thor", nameAr: "ثور", variant: "Odinson", weight: 5, icon: "fa-solid fa-hammer", color: "from-sky-400 to-slate-600", stats: [5, 4, 5, 3, 5, 5, 5, 3, 5], lore: "The arrogant yet noble Asgardian God of Thunder. He manages the violent elements of storms and lightning by channeling his divine might through the enchanted hammer Mjolnir.", loreAr: "إله الرعد الأسغاردي النبيل والمغرور. يتحكم بالعناصر العنيفة للعواصف والبرق من خلال توجيه قوته الإلهية عبر مطرقته المسحورة ميولنير." },
+                { id: "m4", name: "The Hulk", nameAr: "هولك", variant: "Bruce Banner", weight: 5, icon: "fa-solid fa-hand-fist", color: "from-green-600 to-emerald-800", stats: [5, 3, 5, 2, 3, 2, 5, 2, 1], lore: "A brilliant scientist mutated by massive gamma-irradiation into a towering beast. His destructive physical rage structure scales infinitely, growing stronger the angrier he gets.", loreAr: "عالم لامع تحول إثر إشعاع غاما الهائل إلى وحش عملاق. بنيته التدميرية وغضبه الجسدي يتضاعفان بلا حدود، حيث يزداد قوة كلما زاد غضبه." },
+                { id: "m5", name: "Black Widow", nameAr: "الأرملة السوداء", variant: "Natasha Romanoff", weight: 2, icon: "fa-solid fa-spider", color: "from-slate-900 to-red-900", stats: [2, 2, 2, 4, 5, 1, 3, 4, 3], lore: "An elite infiltration matrix agent forged in the lethal Red Room. She masters global espionage, acrobatic lethality, and a vast array of specialized widow's bite weapons.", loreAr: "عميلة تسلل نخبوية صُقلت في الغرفة الحمراء المميتة. تتقن التجسس العالمي، الحركات البهلوانية القاتلة، وترسانة واسعة من أسلحة لسعة الأرملة المتخصصة." },
+                { id: "m6", name: "Hawkeye", nameAr: "هوك آي", variant: "Clint Barton", weight: 2, icon: "fa-solid fa-crosshairs", color: "from-purple-800 to-slate-900", stats: [2, 2, 2, 4, 4, 1, 3, 3, 3], lore: "An unmatched master marksman and rogue operative leveraging tactical engineered trick arrows. His flawless accuracy allows him to stand toe-to-toe with literal gods.", loreAr: "رامي سهام لا يضاهى وعميل متمرس يستفيد من سهام تكتيكية وهندسية متطورة. دقته المثالية تسمح له بالوقوف نداً لند أمام الآلهة." },
+                { id: "m7", name: "Spider-Man", nameAr: "سبايدرمان", variant: "Peter Parker", weight: 3, icon: "fa-solid fa-spider", color: "from-blue-600 to-red-600", stats: [4, 4, 3, 4, 4, 3, 4, 5, 2], lore: "A guilt-driven teenage genius bitten by a radioactive spider. He possesses wall-crawling agility, proportional arachnid strength, and a precognitive spider-sense warning him of peril.", loreAr: "مراهق عبقري مدفوع بالشعور بالذنب بعد أن لدغه عنكبوت مشع. يمتلك مرونة تسلق الجدران، وقوة عنكبوتية، وحاسة استباقية تحذره من أي خطر محتمق." },
+                { id: "m8", name: "Doctor Strange", nameAr: "دكتور سترينج", variant: "Stephen Strange", weight: 5, icon: "fa-solid fa-hat-wizard", color: "from-red-750 to-indigo-900", stats: [2, 3, 3, 5, 3, 5, 4, 2, 5], lore: "An arrogant surgeon who lost his hands and found magic. Now the Sorcerer Supreme, he utilizes mystic reality-bending spells and ancient cosmic relics to defend Earth's dimension.", loreAr: "جراح مغرور فقد يديه ووجد السحر. الآن هو الساحر الأسمى، يستخدم تعاويذ سحرية تثني الواقع وآثاراً كونية قديمة للدفاع عن بعد الأرض." },
+                { id: "m9", name: "Black Panther", nameAr: "النمر الأسود", variant: "T'Challa", weight: 4, icon: "fa-solid fa-cat", color: "from-zinc-800 to-purple-950", stats: [3, 4, 4, 5, 5, 2, 4, 4, 5], lore: "The noble King of Wakanda, tactically clad in an advanced Vibranium suit. His physical and mental prowess is permanently enhanced by the mystical Heart-Shaped Herb.", loreAr: "ملك واكاندا النبيل، يرتدي تكتيكياً بدلة الفايربرانيوم المتطورة. براعته الجسدية والعقلية معززة بشكل دائم بفضل عشب القلب السحري." },
+                { id: "m10", name: "Wolverine", nameAr: "ولفرين", variant: "Logan", weight: 3, icon: "fa-solid fa-lines-leaning", color: "from-yellow-500 to-blue-800", stats: [3, 3, 5, 3, 5, 3, 5, 3, 2], lore: "A gruff, immortal mutant with a skeletal structure completely laced in unbreakable Adamantium. His hyper cell regeneration ensures he can survive nearly any lethal encounter.", loreAr: "متحول خالد وخشن ذو هيكل عظمي مغلف بالكامل بالأدمنتيوم غير القابل للكسر. يضمن له تجدد الخلايا الفائق البقاء حياً بعد أي مواجهة قاتلة تقريباً." },
+                { id: "m11", name: "Captain Marvel", nameAr: "كابتن مارفل", variant: "Carol Danvers", weight: 5, icon: "fa-solid fa-star", color: "from-blue-600 to-amber-500", stats: [5, 5, 5, 3, 4, 5, 5, 4, 3], lore: "An ace pilot fused with Kree technology, transforming her into a cosmic powerhouse capable of binary energy absorption and continuous nuclear-level photokinesis.", loreAr: "طيارة بارعة اندمجت مع تكنولوجيا الكري، لتتحول إلى قوة كونية قادرة على امتصاص الطاقة الثنائية وتوليد إشعاعات ضوئية نووية مستمرة." },
+                { id: "m12", name: "Ant-Man", nameAr: "الرجل النملة", variant: "Scott Lang", weight: 3, icon: "fa-solid fa-circle-dot", color: "from-red-600 to-zinc-900", stats: [4, 2, 3, 4, 3, 5, 3, 3, 4], lore: "A resourceful ex-con operating a suit that utilizes Pym Particles for massive mass manipulation, shifting seamlessly between microscopic stealth and towering macro destruction.", loreAr: "سجين سابق واسع الحيلة يستخدم بدلة تعتمد على جزيئات بيم للتلاعب الهائل بالكتلة، متحولاً بسلاسة بين التخفي المجهري والدمار العملاق." },
+                { id: "m13", name: "Wasp", nameAr: "الدبورة", variant: "Hope van Dyne", weight: 3, icon: "fa-solid fa-feather", color: "from-yellow-600 to-zinc-950", stats: [2, 4, 2, 4, 4, 4, 3, 5, 3], lore: "A brilliant scientist donning a winged shrinking suit. She commands swarms of insects while deploying localized bio-electric energy stingers combined with high-speed flight agility.", loreAr: "عالمة لامعة ترتدي بدلة طيران متقلصة. تتحكم بأسراب الحشرات وتنشر لاسعات طاقة حيوية وكهربائية مركزة مع مرونة طيران عالية السرعة." },
+                { id: "m14", name: "Vision", nameAr: "فيجن", variant: "Synthezoid", weight: 4, icon: "fa-solid fa-gem", color: "from-emerald-600 to-red-700", stats: [4, 4, 5, 5, 3, 5, 5, 3, 5], lore: "An android synthezoid created from Vibranium and brought to life by the Mind Stone. He wields absolute density alterations and staggering mental data computation.", loreAr: "آلي 'سينثيزويد' صُنع من الفايربرانيوم ونُفخت فيه الحياة بواسطة حجر العقل. يمتلك قدرة مطلقة على تعديل الكثافة وحسابات بيانية ذهنية مذهلة." },
+                { id: "m15", name: "Scarlet Witch", nameAr: "الساحرة المارونية", variant: "Wanda Maximoff", weight: 5, icon: "fa-solid fa-wand-sparkles", color: "from-red-600 to-purple-950", stats: [2, 2, 3, 4, 2, 5, 4, 2, 4], lore: "A profoundly traumatized mutant whose chaos magic manifestation is potent enough to restructure systemic timeline events and unmake reality on a whim.", loreAr: "متحولة تعاني من صدمات عميقة، يتجلى سحر الفوضى لديها بقوة تكفي لإعادة هيكلة أحداث الجداول الزمنية وإلغاء الواقع تماماً حسب رغبتها." },
+                { id: "m16", name: "Falcon", nameAr: "فالكون", variant: "Sam Wilson", weight: 2, icon: "fa-solid fa-dove", color: "from-red-700 to-slate-400", stats: [2, 4, 2, 4, 4, 2, 3, 4, 3], lore: "A steadfast para-rescue veteran utilizing highly advanced mechanical flight wings. His combat utility is vastly enhanced by complex airborne tactics and Redwing's aerial drone vision.", loreAr: "جندي إنقاذ مظلي مخضرم يستخدم أجنحة طيران ميكانيكية متطورة جداً. قدراته القتالية معززة بتكتيكات جوية معقدة ورؤية طائرة 'ريدوينغ' المسيرة." },
+                { id: "m17", name: "Winter Soldier", nameAr: "جندي الشتاء", variant: "Bucky Barnes", weight: 3, icon: "fa-solid fa-shield", color: "from-zinc-700 to-slate-900", stats: [3, 3, 3, 4, 5, 1, 4, 3, 3], lore: "A brainwashed Cold War ghost operative carrying a heavy titanium cybernetic arm implant. He operates with silent infiltration and merciless, precise execution.", loreAr: "عميل شبح مغسول الدماغ من الحرب الباردة يحمل ذراعاً سيبرانية ثقيلة من التيتانيوم. يعمل بتسلل صامت وتنفيذ دقيق وعديم الرحمة." },
+                { id: "m18", name: "War Machine", nameAr: "آلة الحرب", variant: "James Rhodes", weight: 4, icon: "fa-solid fa-shuttle-space", color: "from-slate-600 to-zinc-800", stats: [4, 4, 4, 4, 4, 3, 4, 2, 4], lore: "A decorated Air Force Colonel operating Stark’s most heavy-duty artillery armor. His suit is overwhelmingly loaded with ballistic ordinance and chain-gun structures.", loreAr: "عقيد قوى جوية مكرم يدير أثقل دروع ستارك المدفعية. بدلته محملة بشكل ساحق بالقذائف البالستية وهياكل المدافع الرشاشة التدميرية." },
+                { id: "m19", name: "Quicksilver", nameAr: "كويك سيلفر", variant: "Pietro Maximoff", weight: 4, icon: "fa-solid fa-gauge", color: "from-sky-300 to-slate-500", stats: [2, 5, 2, 3, 3, 3, 4, 5, 1], lore: "An arrogant but highly protective mutant with a supersonic metabolism. His rapid spatial moving metrics allow him to shatter the sound barrier and overwhelm multiple foes in milliseconds.", loreAr: "متحول مغرور ومدافع بشراسة يمتلك أيض يفوق سرعة الصوت. مقاييس حركته المكانية السريعة تسمح له باختراق حاجز الصوت وسحق أعداء متعددين في أجزاء من الثانية." },
+                { id: "m20", name: "Daredevil", nameAr: "ديرديفيل", variant: "Matt Murdock", weight: 2, icon: "fa-solid fa-eye-slash", color: "from-red-800 to-stone-900", stats: [2, 3, 2, 4, 5, 2, 4, 4, 2], lore: "A blind lawyer by day and vigilante by night. His enhanced radar sense processing perfectly replaces visual spectrums, allowing him to anticipate attacks through subtle heartbeat rhythms.", loreAr: "محامٍ أعمى نهاراً ومنتقم ليلاً. إدراكه الحسي الراداري يعوض البصر تماماً، مما يسمح له بتوقع الهجمات من خلال نبضات القلب الدقيقة." },
+                { id: "m21", name: "Luke Cage", nameAr: "لوك كيج", variant: "Power Man", weight: 3, icon: "fa-solid fa-dumbbell", color: "from-yellow-600 to-neutral-800", stats: [4, 2, 5, 3, 4, 1, 4, 2, 1], lore: "A falsely imprisoned hero subjected to experiments that resulted in unbreakable, impenetrable dermal skin structures and hyper-dense, immensely enhanced muscle fibers.", loreAr: "بطل سُجن ظلماً وتعرض لتجارب نتج عنها جلد أدمي غير قابل للكسر أو الاختراق، وألياف عضلية عالية الكثافة ومعززة بشكل هائل." },
+                { id: "m22", name: "Iron Fist", nameAr: "القبضة الحديدية", variant: "Danny Rand", weight: 3, icon: "fa-solid fa-hand-fist", color: "from-green-600 to-yellow-500", stats: [3, 3, 2, 4, 5, 3, 4, 4, 2], lore: "The immortal weapon of K'un-Lun. He focuses mystical chi energy channeling completely into his hands to deliver supernatural physical strikes capable of breaking dragons.", loreAr: "السلاح الخالد لمدينة كون-لون. يركز توجيه طاقة 'التشي' السحرية بالكامل في يديه لتوجيه ضربات جسدية خارقة قادرة على تحطيم التنانين." },
+                { id: "m23", name: "Moon Knight", nameAr: "فارس القمر", variant: "Marc Spector", weight: 3, icon: "fa-solid fa-moon", color: "from-slate-100 to-slate-400", stats: [3, 3, 3, 3, 5, 3, 4, 3, 3], lore: "A mercenary suffering from dissociative identity disorder, resurrected as the brutal avatar of the Egyptian moon god Khonshu. His strength is enhanced by lunar phases.", loreAr: "مرتزق يعاني من اضطراب الهوية الانفصالي، بُعث كالتجسيد الوحشي لإله القمر المصري خونشو. تتعزز قوته بناءً على أطوار القمر." },
+                { id: "m24", name: "Punisher", nameAr: "المعاقب", variant: "Frank Castle", weight: 2, icon: "fa-solid fa-skull", color: "from-zinc-900 to-neutral-950", stats: [2, 2, 2, 5, 5, 1, 4, 2, 3], lore: "A grieving father operating a lethal one-man war on organized crime. He is the absolute master of military warfare, ballistics, and unrelenting tracking metrics.", loreAr: "أب مفجوع يشن حرباً مميتة بمفرده على الجريمة المنظمة. هو الخبير المطلق في الحروب العسكرية، والأسلحة النارية، ومقاييس التتبع التي لا ترحم." },
+                { id: "m25", name: "Deadpool", nameAr: "ديدبول", variant: "Wade Wilson", weight: 3, icon: "fa-solid fa-cross", color: "from-red-600 to-zinc-900", stats: [3, 3, 5, 3, 5, 3, 5, 4, 3], lore: "A hyperactive, wildly unpredictable mercenary burdened with a gruesome visage and endless cellular regeneration, well aware he's living inside a fictional matrix.", loreAr: "مرتزق مفرط النشاط لا يمكن التنبؤ بأفعاله، مثقل بوجه بشع وتجدد خلوي لانهائي، وهو يدرك تماماً أنه يعيش داخل مصفوفة خيالية." },
+                { id: "m26", name: "Blade", nameAr: "بليد", variant: "Eric Brooks", weight: 3, icon: "fa-solid fa-face-grimace", color: "from-red-950 to-stone-950", stats: [3, 3, 3, 4, 5, 3, 4, 4, 3], lore: "The Daywalker. A half-vampire anti-hero managing his horrific bloodlust while utilizing vampiric physical attributes completely without daylight sensitivities to hunt the undead.", loreAr: "سائر النهار. بطل مضاد نصف مصاص دماء يدير تعطشه المرعب للدماء بينما يستخدم مزايا مصاصي الدماء البدنية دون أي حساسية لضوء النهار لاصطياد الموتى الأحياء." },
+                { id: "m27", name: "Ghost Rider", nameAr: "الراكب الشبح", variant: "Johnny Blaze", weight: 5, icon: "fa-solid fa-skull-crossbones", color: "from-orange-600 to-zinc-950", stats: [4, 4, 5, 3, 4, 5, 5, 3, 4], lore: "A stunt motorcyclist bound to the Spirit of Vengeance. He wields absolute hellfire manipulation paired with the lethal Penance Stare that burns souls with their own sins.", loreAr: "راكب دراجات نارية بهلواني مرتبط بروح الانتقام. يتحكم كلياً بنيران الجحيم مقترنة بنظرة 'التكفير عن الذنوب' الفتاكة التي تحرق الأرواح بخطاياها." },
+                { id: "m28", name: "She-Hulk", nameAr: "شي هولك", variant: "Jennifer Walters", weight: 4, icon: "fa-solid fa-gavel", color: "from-emerald-500 to-purple-800", stats: [5, 3, 4, 4, 4, 2, 4, 3, 2], lore: "A brilliant lawyer who received a life-saving gamma blood transfusion. She retains her elite legal intellect while possessing immense, gamma-powered physical strength and endurance.", loreAr: "محامية لامعة تلقت نقل دم مشبع بغاما لإنقاذ حياتها. تحتفظ بذكائها القانوني النخبوي بينما تمتلك قوة جسدية وقدرة تحمل هائلة مدعومة بأشعة غاما." },
+                { id: "m29", name: "Nova", nameAr: "نـوفـا", variant: "Richard Rider", weight: 4, icon: "fa-solid fa-jet-fighter", color: "from-blue-900 to-yellow-600", stats: [4, 5, 4, 3, 4, 5, 4, 3, 4], lore: "A human member of the intergalactic Nova Corps. He acts as the vessel for the Nova Force, granting him blinding cosmic energy projection and interstellar flight velocities.", loreAr: "عضو بشري في فيلق نوفا بين المجرات. يعمل كوعاء لقوة نوفا، مما يمنحه قدرة إسقاط طاقة كونية مسببة للعمى وسرعات طيران بين النجوم." },
+                { id: "m30", name: "Sentry", nameAr: "سينتري", variant: "Robert Reynolds", weight: 5, icon: "fa-solid fa-sun", color: "from-yellow-500 to-blue-600", stats: [5, 5, 5, 3, 4, 5, 5, 3, 3], lore: "A volatile hero harboring the staggering power of a million exploding suns, constantly anchored and threatened by his own dark, omnipotent psychological inner entity, the Void.", loreAr: "بطل متقلب يحمل طاقة مذهلة تعادل مليون شمس متفجرة، مقيد ومهدد باستمرار من قبل كيانه النفسي الداخلي المظلم والقوي للغاية، 'الفراغ'." },
+                { id: "m31", name: "Miles Morales", nameAr: "مايلز موراليس", variant: "Spider-Man", weight: 3, icon: "fa-solid fa-bolt", color: "from-red-600 to-black", stats: [3, 4, 3, 4, 3, 4, 4, 5, 2], lore: "A young, brilliant Brooklyn teenager taking up the spider-mantle. He differentiates himself by possessing bio-electric venom blasts and highly effective organic invisibility camouflage.", loreAr: "مراهق شاب ولامع من بروكلين يحمل عباءة العنكبوت. يميز نفسه بامتلاكه لصدمات 'السم' الحيوية الكهربائية وتمويه خفي عضوي فعال للغاية." },
+                { id: "m32", name: "Spider-Gwen", nameAr: "سبايدر-غوين", variant: "Gwen Stacy", weight: 3, icon: "fa-solid fa-spider", color: "from-pink-500 to-cyan-400", stats: [3, 4, 3, 4, 4, 3, 4, 5, 2], lore: "A multiversal variant where Gwen was bitten instead. She is an agile fighter weaving rhythmic punk-rock movement with hyper-accurate spider-sense precision to blindside her enemies.", loreAr: "نسخة من أكوان متعددة حيث لُدغت غوين بدلاً من بيتر. مقاتلة رشيقة تدمج حركة الإيقاع الموسيقي مع دقة حاسة العنكبوت الفائقة لمفاجأة أعدائها." },
+                { id: "m33", name: "Ultimate Iron Man", nameAr: "آيرون مان", variant: "Tony Stark", weight: 4, icon: "fa-solid fa-battery-full", color: "from-amber-600 to-zinc-700", stats: [4, 4, 4, 5, 3, 4, 4, 3, 5], lore: "An alternate universe Stark pushing the boundaries of bleeding-edge tech. He acts as an advanced nanotech inventor utilizing a suit capable of instantaneous, real-time biological adaptability.", loreAr: "نسخة ستارك من كون بديل يدفع حدود التكنولوجيا المتطورة. يعمل كمخترع نانو تكنولوجي متقدم يستخدم بدلة قادرة على التكيف البيولوجي الفوري في الوقت الفعلي." },
+                { id: "m34", name: "Sam Wilson", nameAr: "كابتن أمريكا", variant: "Captain America", weight: 3, icon: "fa-solid fa-feather", color: "from-blue-600 to-white", stats: [3, 4, 3, 4, 5, 2, 4, 4, 4], lore: "Having accepted the mantle of Captain America, this aerial combat expert flawlessly blends the heavy, indestructible vibranium shield dynamics with his mechanical flight wings.", loreAr: "بعد قبول عباءة كابتن أمريكا، يدمج خبير القتال الجوي هذا ببراعة تامة بين ديناميكيات درع الفايبرانيوم الثقيل غير القابل للتدمير وأجنحة طيرانه الميكانيكية." },
+                { id: "m35", name: "Professor X", nameAr: "بروفيسور إكس", variant: "Charles Xavier", weight: 5, icon: "fa-solid fa-brain", color: "from-amber-600 to-blue-900", stats: [1, 1, 2, 5, 1, 5, 3, 1, 4], lore: "The founder of the X-Men and a world-class telepath capable of massive psionic mind control. His mind can freeze entire populations and facilitate global psychic communication.", loreAr: "مؤسس رجال إكس ومخاطر ذهني عالمي قادر على السيطرة العقلية الواسعة. يمكن لعقله تجميد شعوب بأكملها وتسهيل التواصل النفسي على مستوى العالم." },
+                { id: "m36", name: "Cyclops", nameAr: "سايكلوبس", variant: "Scott Summers", weight: 3, icon: "fa-solid fa-eye", color: "from-blue-800 to-yellow-500", stats: [2, 3, 2, 5, 4, 4, 3, 3, 3], lore: "The disciplined tactical field leader of the X-Men who involuntarily channels raw, devastating solar energy through relentless crimson optic blasts controlled only by his ruby-quartz visor.", loreAr: "القائد الميداني التكتيكي المنضبط لرجال إكس، والذي يوجه لا إرادياً طاقة شمسية مدمرة من خلال صدمات بصرية قرمزية لا تتوقف يتحكم فيها فقط نظارته الياقوتية." },
+                { id: "m37", name: "Jean Grey", nameAr: "جين غراي", variant: "Phoenix", weight: 5, icon: "fa-solid fa-fire-flame-curved", color: "from-red-600 to-yellow-400", stats: [3, 4, 4, 4, 3, 5, 5, 3, 5], lore: "A massively powerful telepath and telekinetic who became the cosmic avatar of the Phoenix Force, granting her terrifying abilities to manipulate matter and mind on a planetary scale.", loreAr: "مخاطرة ومحركة ذهنية هائلة القوة أصبحت التجسيد الكوني لقوة العنقاء، مما منحها قدرات مرعبة للتلاعب بالمادة والعقول على نطاق كوكبي." },
+                { id: "m38", name: "Storm", nameAr: "ستورم", variant: "Ororo Munroe", weight: 4, icon: "fa-solid fa-cloud-showers-water", color: "from-slate-400 to-indigo-950", stats: [2, 4, 3, 4, 3, 5, 4, 4, 3], lore: "Revered as a weather goddess, she possesses an undeniable connection to the Earth's biosphere. She commands atmospheric pressure, devastating lightning, and localized ecological storms.", loreAr: "تُبجل كإلهة للطقس، وتمتلك اتصالاً لا يمكن إنكاره بالمحيط الحيوي للأرض. تتحكم بالضغط الجوي، والبرق المدمر، والعواصف البيئية الموجهة." },
+                { id: "m39", name: "Rogue", nameAr: "روغ", variant: "Anna Marie", weight: 4, icon: "fa-solid fa-handshake", color: "from-green-700 to-yellow-500", stats: [4, 4, 4, 3, 4, 5, 4, 3, 3], lore: "A resilient mutant cursed to absorb the memories, life force, and superpowers of anyone through mere physical touch, leaving her victims comatose while she harnesses their strength.", loreAr: "متحولة صامدة لُعنت بامتصاص الذكريات وطاقة الحياة والقوى الخارقة لأي شخص بمجرد اللمس الجسدي، تاركة ضحاياها في غيبوبة بينما تسخر هي قوتهم." },
+                { id: "m40", name: "Gambit", nameAr: "غامبيت", variant: "Remy LeBeau", weight: 3, icon: "fa-solid fa-diamond", color: "from-purple-600 to-zinc-800", stats: [2, 3, 3, 4, 5, 4, 3, 4, 2], lore: "A charming expert thief and martial artist who kinetically charges inanimate objects—most famously playing cards—causing them to explode with staggering destructive force upon impact.", loreAr: "لص محترف وفنان قتالي ساحر يقوم بشحن الأشياء غير الحية حركياً - وأشهرها أوراق اللعب - مما يجعلها تنفجر بقوة تدميرية مذهلة عند الاصطدام." },
+                { id: "m41", name: "Nightcrawler", nameAr: "نايت كرولر", variant: "Kurt Wagner", weight: 3, icon: "fa-solid fa-bolt", color: "from-blue-950 to-purple-600", stats: [2, 5, 2, 3, 4, 4, 4, 5, 2], lore: "A deeply faithful, demonic-looking mutant possessing incredible gymnastic agility and the ability to instantly teleport through brimstone-scented dimensions at will.", loreAr: "متحول ذو مظهر شيطاني وإيمان عميق، يمتلك مرونة جمبازية لا تصدق والقدرة على الانتقال الآني الفوري عبر أبعاد تفوح منها رائحة الكبريت حسب رغبته." },
+                { id: "m42", name: "Colossus", nameAr: "كولوسوس", variant: "Piotr Rasputin", weight: 4, icon: "fa-solid fa-cubes", color: "from-slate-400 to-darkred", stats: [5, 2, 5, 3, 4, 2, 5, 2, 1], lore: "A gentle giant from Russia who instantly transforms his entire cellular structure into an impenetrable, organic steel lattice, gaining immense brute strength and extreme damage resistance.", loreAr: "عملاق لطيف من روسيا يحول تركيبه الخلوي بالكامل فوراً إلى شبكة فولاذية عضوية لا يمكن اختراقها، مكتسباً قوة غاشمة هائلة ومقاومة شديدة للضرر." },
+                { id: "m43", name: "Cable", nameAr: "كيبل", variant: "Nathan Summers", weight: 4, icon: "fa-solid fa-gun", color: "from-slate-500 to-blue-900", stats: [3, 3, 4, 5, 5, 4, 4, 2, 5], lore: "A battle-hardened, time-traveling soldier carrying a techno-organic virus. He augments his vast telekinetic potential and heavy firearms with advanced cybernetic enhancements.", loreAr: "جندي متمرس مسافر عبر الزمن يحمل فيروساً تكنولوجياً عضوياً. يعزز قدراته الهائلة في تحريك الأشياء وأسلحته النارية الثقيلة بتعزيزات سيبرانية متقدمة." },
+                { id: "m44", name: "Domino", nameAr: "دومينو", variant: "Neena Thurman", weight: 3, icon: "fa-solid fa-dice", color: "from-zinc-650 to-black", stats: [2, 3, 2, 4, 5, 5, 3, 4, 3], lore: "A highly trained mercenary who subconsciously manipulates quantum probabilities, altering luck in her immediate favor to ensure impossible survival and critical successes.", loreAr: "مرتزقة مدربة تدريباً عالياً تتلاعب لا شعورياً باحتمالات الكم، مما يغير الحظ لصالحها الفوري لضمان البقاء في المواقف المستحيلة وتحقيق نجاحات حاسمة." },
+                { id: "m45", name: "Star-Lord", nameAr: "ستار لورد", variant: "Peter Quill", weight: 3, icon: "fa-solid fa-jet-fighter", color: "from-red-700 to-blue-500", stats: [3, 4, 3, 4, 4, 3, 4, 3, 4], lore: "A rogue intergalactic adventurer and daring pilot of the Milano. He utilizes his quick wit, element guns, and extensive expertise in unpredictable guerrilla space warfare.", loreAr: "مغامر متمرد بين المجرات وقائد جريء لمركبة ميلانو. يستخدم سرعة بديهته، وأسلحة العناصر، وخبرته الواسعة في حروب الفضاء التكتيكية غير المتوقعة." },
+                { id: "m46", name: "Gamora", nameAr: "غامورا", variant: "Zen Whoberi", weight: 3, icon: "fa-solid fa-galactic-senate", color: "from-green-600 to-zinc-900", stats: [4, 4, 4, 4, 5, 2, 5, 5, 3], lore: "Raised by Thanos to be the most dangerous woman in the galaxy. She is trained as the ultimate cosmic assassin, possessing brutal efficiency and mastery over melee weaponry.", loreAr: "رباها ثانوس لتكون أخطر امرأة في المجرة. تم تدريبها كقاتلة كونية مطلقة، وتمتلك كفاءة وحشية وإتقاناً تاماً لأسلحة المشاجرة القريبة." },
+                { id: "m47", name: "Drax", nameAr: "دراكس", variant: "Arthur Douglas", weight: 4, icon: "fa-solid fa-lines-leaning", color: "from-emerald-700 to-red-600", stats: [5, 3, 5, 2, 5, 1, 5, 2, 2], lore: "A literal destroying machine driven by pure, unadulterated vengeance. He possesses immense physical durability and unyielding strength designed specifically for visceral direct combat.", loreAr: "آلة تدمير حرفية مدفوعة بانتقام نقي غير مشوب. يمتلك صلابة جسدية هائلة وقوة لا تلين صُممت خصيصاً للقتال المباشر والوحشي." },
+                { id: "m48", name: "Rocket Raccoon", nameAr: "روكت", variant: "Subject 89P13", weight: 3, icon: "fa-solid fa-bomb", color: "from-orange-600 to-stone-850", stats: [1, 3, 2, 5, 4, 3, 3, 4, 5], lore: "A genetically and cybernetically enhanced creature. He acts as a master tactician and brilliant weapons engineer with a distinct, chaotic penchant for massive explosions.", loreAr: "مخلوق معزز جينياً وسيبرانياً. يعمل كمخطط بارع ومهندس أسلحة عبقري لديه ميل فوضوي مميز للانفجارات الهائلة والمدمرة." },
+                { id: "m49", name: "Groot", nameAr: "غروت", variant: "Flora Colossus", weight: 4, icon: "fa-solid fa-tree", color: "from-amber-800 to-emerald-900", stats: [5, 2, 5, 3, 3, 4, 5, 2, 2], lore: "A loyal, sentient tree-like being of the Flora colossus species. He is capable of highly rapid cellular growth, devastating root manipulation, and producing bio-luminescent spores.", loreAr: "كائن شجري واعي ومخلص من فصيلة فلورا كولوسوس. قادر على نمو خلوي سريع جداً، والتلاعب المدمر بالجذور، وإنتاج أبواغ حيوية مضيئة." },
+                { id: "m50", name: "Strange Supreme", nameAr: "سترينج الأعلى", variant: "Doctor Strange", weight: 5, icon: "fa-solid fa-skull", color: "from-purple-950 to-black", stats: [3, 4, 4, 5, 3, 5, 5, 3, 5], lore: "A deeply corrupted, grief-stricken variant of the Sorcerer Supreme who consumed dark, forbidden entities to attain absolute, devastating mastery over time and universal reality.", loreAr: "نسخة فاسدة ومثقلة بالحزن من الساحر الأسمى، استهلك كيانات مظلمة ومحرمة للحصول على سيطرة مطلقة ومدمرة على الزمن والواقع الكوني." },
+                { id: "m51", name: "Shang-Chi", nameAr: "شانغ تشي", variant: "Master of Kung Fu", weight: 3, icon: "fa-solid fa-ring", color: "from-red-600 to-yellow-600", stats: [3, 4, 3, 4, 5, 3, 4, 5, 4], lore: "The undisputed Master of Kung Fu. He channels pure, disciplined chi to execute superhumanly precise physical strikes that can break mystic barriers and best armed combatants.", loreAr: "السيد المطلق للكونغ فو. يوجه طاقة التشي النقية والمنضبطة لتنفيذ ضربات جسدية دقيقة بشكل خارق يمكنها كسر الحواجز السحرية وهزيمة المقاتلين المسلحين." },
+                { id: "m52", name: "Valkyrie", nameAr: "فالكيري", variant: "Brunnhilde", weight: 4, icon: "fa-solid fa-studiovinari", color: "from-blue-500 to-slate-400", stats: [4, 4, 4, 4, 5, 2, 5, 4, 4], lore: "The reigning King of New Asgard and a battle-tested elite warrior. She fiercely wields a legendary dragon-fang blade and rides a winged steed into cosmic battles.", loreAr: "الملك الحاكم لأسغارد الجديدة ومحاربة نخبوية متمرسة في المعارك. تحمل بشراسة نصل ناب التنين الأسطوري وتركب جواداً مجنحاً في المعارك الكونية." },
+                { id: "m53", name: "Hercules", nameAr: "هرقل", variant: "Olympian God", weight: 5, icon: "fa-solid fa-dumbbell", color: "from-amber-700 to-yellow-600", stats: [5, 4, 5, 3, 5, 2, 5, 3, 3], lore: "A boisterous and immortal Olympian demigod. He possesses unfathomable, raw physical strength rivaling or even exceeding that of Thor, relishing every opportunity for physical combat.", loreAr: "نصف إله أولمبي صاخب وخالد. يمتلك قوة جسدية خامة لا يمكنหยسبر غورها تنافس أو حتى تتجاوز قوة ثور، ويستمتع بكل فرصة للقتال البدني." },
+                { id: "m54", name: "Spider-Man 2099", nameAr: "سبايدرمان 2099", variant: "Miguel O'Hara", weight: 4, icon: "fa-solid fa-spider", color: "from-blue-900 to-red-700", stats: [4, 4, 4, 5, 4, 3, 4, 5, 3], lore: "A stern geneticist from a dystopian future who inadvertently merged his DNA with a spider. He boasts heightened senses, paralyzing fangs, and retractable forearm talons.", loreAr: "عالم وراثة صارم من مستقبل ديستوبي دمج حمضه النووي عن طريق الخطأ مع عنكبوت. يتباهى بحواس حادة، وأنياب مشلة، ومخالب ساعد قابلة للسحب." },
+                { id: "m55", name: "Silk", nameAr: "سيلك", variant: "Cindy Moon", weight: 3, icon: "fa-solid fa-lines-leaning", color: "from-white to-red-700", stats: [3, 4, 3, 4, 4, 3, 4, 5, 2], lore: "Bitten by the very same spider as Peter Parker, she spent years locked in a bunker. She exhibits hyper-rapid reflexes and highly advanced, organic web-generating capabilities.", loreAr: "لُدغت بنفس العنكبوت الذي لدغ بيتر باركر، وأمضت سنوات محبوسة في قبو. تظهر ردود فعل فائقة السرعة وقدرات متطورة لإنتاج الخيوط بشكل عضوي من أطرافها." },
+                { id: "m56", name: "Scarlet Spider", nameAr: "سكارليت سبايدر", variant: "Ben Reilly", weight: 3, icon: "fa-solid fa-spider", color: "from-red-600 to-blue-400", stats: [4, 4, 3, 4, 5, 2, 4, 5, 2], lore: "A direct genetic clone of Peter Parker grappling with his own identity. He possesses the exact same spider-abilities, coupled with uniquely sharp and unpredictable tactical instincts.", loreAr: "استنساخ جيني مباشر لبيتر باركر يصارع هويته الخاصة. يمتلك نفس قدرات العنكبوت تماماً، مقترنة بغرائز تكتيكية حادة وغير متوقعة بشكل فريد." },
+                { id: "m57", name: "Kate Bishop", nameAr: "هاوك آي", variant: "Hawkeye", weight: 2, icon: "fa-solid fa-crosshairs", color: "from-purple-500 to-slate-800", stats: [2, 3, 2, 4, 4, 1, 3, 4, 3], lore: "A wealthy socialite who independently trained herself into a precision archer and highly skilled hand-to-hand combatant, fiercely honoring the Hawkeye legacy with modern flair.", loreAr: "شابة ثرية دربت نفسها بشكل مستقل لتصبح رامية سهام دقيقة ومقاتلة ماهرة للغاية في الاشتباك اليدوي، تكرم إرث 'هاوك آي' بشراسة مع لمسة عصرية." },
+                { id: "m58", name: "Captain Carter", nameAr: "كابتن كارتر", variant: "Peggy Carter", weight: 3, icon: "fa-solid fa-shield-halved", color: "from-blue-800 to-red-600", stats: [3, 3, 3, 5, 5, 2, 5, 3, 4], lore: "An alternate universe hero where Peggy took the Super Soldier serum. She leads from the front lines using heavy shield combat and devastating, acrobatic airborne assault tactics.", loreAr: "بطلة من كون بديل حيث أخذت بيغي مصل الجندي الخارق. تقود المعارك من الخطوط الأمامية مستخدمة قتال الدرع الثقيل وتكتيكات الهجوم الجوي البهلوانية المدمرة." },
+                { id: "m59", name: "Photon", nameAr: "فوتون", variant: "Monica Rambeau", weight: 4, icon: "fa-solid fa-star", color: "from-sky-500 to-blue-700", stats: [3, 5, 4, 4, 3, 5, 5, 4, 3], lore: "An astronaut mutated by extra-dimensional energy. She is a living energy being able to convert her physical form into any wavelength of the electromagnetic spectrum instantaneously.", loreAr: "رائدة فضاء تحولت بسبب طاقة من أبعاد أخرى. هي كيان طاقي حي قادر على تحويل شكلها المادي إلى أي طول موجي في الطيف الكهرومغناطيسي على الفور." },
+                { id: "m60", name: "Rescue", nameAr: "ريسكيو", variant: "Pepper Potts", weight: 3, icon: "fa-solid fa-shield", color: "from-red-500 to-amber-500", stats: [3, 4, 4, 4, 3, 4, 4, 3, 5], lore: "Stark's closest ally operating a highly specialized defensive suit. She focuses heavily on projecting high-speed kinetic force fields and performing rapid extraction rescue operations.", loreAr: "أقرب حلفاء ستارك، تدير بدلة دفاعية متخصصة للغاية. تركز بشكل كبير على إسقاط حقول قوة حركية عالية السرعة وتنفيذ عمليات إنقاذ واستخراج سريعة." },
+                { id: "m61", name: "Thanos", nameAr: "ثانوس", variant: "Villain", weight: 5, icon: "fa-solid fa-hand", color: "from-purple-800 to-yellow-600", stats: [5, 4, 5, 5, 5, 5, 5, 3, 5], lore: "A towering, purple-skinned Mad Titan obsessed with universal balance, seeking to collect all six Infinity Stones to wipe out half of all life with a single snap.", loreAr: "عملاق مجنون ذو بشرة أرجوانية مهووس بالتوازن الكوني، يسعى لجمع أحجار الأبدية الستة لمحو نصف الحياة في الكون بفرقعة أصابع واحدة." },
+                { id: "m62", name: "Magneto", nameAr: "ماغنيتو", variant: "Villain / Anti-hero", weight: 5, icon: "fa-solid fa-magnet", color: "from-red-700 to-purple-900", stats: [3, 4, 4, 5, 3, 5, 4, 3, 4], lore: "A militant mutant supremacist wearing a crimson helmet, capable of ripping the iron from blood with his absolute mastery over global magnetic fields.", loreAr: "متعصب متحول يرتدي خوذة قرمزية، قادر على انتزاع الحديد من الدم بفضل سيطرته المطلقة على المجالات المغناطيسية العالمية." },
+                { id: "m63", name: "Venom", nameAr: "فينوم", variant: "Anti-hero", weight: 4, icon: "fa-solid fa-spider", color: "from-black to-slate-800", stats: [5, 4, 5, 3, 4, 4, 5, 4, 2], lore: "A hulking, drooling black alien symbiote with terrifying white eyes and a razor-sharp jaw, bonded to a human host driven by a lethal hunger.", loreAr: "كائن فضائي أسود ضخم ولعابه يسيل، يمتلك عيوناً بيضاء مرعبة وفكاً حاداً كالشفرة، مرتبط بمضيف بشري تسيّره رغبات قاتلة." },
+                { id: "m64", name: "Doctor Doom", nameAr: "دكتور دووم", variant: "Villain", weight: 5, icon: "fa-solid fa-mask", color: "from-emerald-700 to-slate-600", stats: [4, 3, 5, 5, 4, 5, 4, 2, 5], lore: "The arrogant, iron-masked monarch of Latveria, flawlessly blending unparalleled scientific engineering with absolute mastery of the dark mystic arts.", loreAr: "العاهل المغرور ذو القناع الحديدي من لاتفيريا، يمزج ببراعة لا مثيل لها بين الهندسة العلمية والسيطرة المطلقة على الفنون السحرية المظلمة." },
+                { id: "m65", name: "Loki", nameAr: "لوكي", variant: "Villain / Anti-hero", weight: 4, icon: "fa-solid fa-hat-wizard", color: "from-green-600 to-yellow-500", stats: [3, 3, 4, 5, 4, 5, 4, 4, 4], lore: "The horned Asgardian God of Mischief, utilizing flawless shape-shifting, chaotic deception, and magical daggers to usurp thrones.", loreAr: "إله الخداع الأسغاردي ذو القرنين، يستخدم تغيير الشكل ببراعة، والخداع الفوضوي، والخناجر السحرية لاغتصاب العروش والتلاعب بالجميع." },
+                { id: "m66", name: "Green Goblin", nameAr: "العفريت الأخضر", variant: "Villain", weight: 3, icon: "fa-solid fa-bomb", color: "from-green-500 to-purple-700", stats: [4, 4, 3, 5, 4, 3, 4, 4, 4], lore: "A psychotic, serum-enhanced billionaire flying on a specialized bat-glider, throwing explosive pumpkin bombs and terrorizing the city with his manic laugh.", loreAr: "ملياردير مضطرب نفسياً معزز بمصل خارق، يطير على طائرة شراعية متخصصة، يرمي قنابل اليقطين المتفجرة ويرعب المدينة بضحكته المهووسة." },
+                { id: "m67", name: "Doctor Octopus", nameAr: "دكتور أخطبوط", variant: "Villain", weight: 3, icon: "fa-solid fa-network-wired", color: "from-emerald-600 to-yellow-600", stats: [4, 3, 3, 5, 4, 3, 4, 3, 4], lore: "A brilliant, goggle-wearing nuclear physicist physically grafted to four highly advanced, prehensile mechanical tentacles controlled entirely by his mind.", loreAr: "عالم فيزياء نووية عبقري يرتدي نظارات واقية، دُمج جسده بأربعة مخالب ميكانيكية متطورة ومتحركة يتحكم بها بالكامل عبر عقله." },
+                { id: "m68", name: "Carnage", nameAr: "كارنيج", variant: "Villain", weight: 4, icon: "fa-solid fa-droplet", color: "from-red-700 to-black", stats: [4, 5, 4, 2, 5, 4, 5, 5, 2], lore: "A deranged serial killer bonded with a highly volatile, blood-red symbiote, transforming his limbs into chaotic, lethal axes and slashing blades.", loreAr: "قاتل متسلسل مختل عقلياً مرتبط بكائن طفيلي أحمر بلون الدم شديد التقلب، يحول أطرافه إلى فؤوس فوضوية وشفرات تقطيع فتاكة." },
+                { id: "m69", name: "Kraven the Hunter", nameAr: "كرافن الصياد", variant: "Villain", weight: 3, icon: "fa-solid fa-paw", color: "from-amber-700 to-stone-800", stats: [4, 4, 4, 4, 5, 2, 5, 4, 3], lore: "An obsessive, lion-vest-wearing big-game tracker seeking the ultimate prey, consuming mystical jungle potions for enhanced predatory senses.", loreAr: "متتبع طرائد كبرى مهووس يرتدي سترة أسد ويبحث عن الفريسة المطلقة، يستهلك جرعات الغابة السحرية لتعزيز حواسه المفترسة بشكل خارق." },
+                { id: "m70", name: "Mystique", nameAr: "ميستيك", variant: "Villain / Anti-hero", weight: 3, icon: "fa-solid fa-fingerprint", color: "from-blue-700 to-red-600", stats: [2, 3, 2, 5, 5, 5, 3, 4, 3], lore: "A yellow-eyed, blue-skinned mutant infiltrator and elite assassin, capable of flawlessly transforming into any person's exact physical form and voice.", loreAr: "متسللة وقاتلة نخبوية من المتحولين ذات بشرة زرقاء وعيون صفراء، قادرة على تغيير شكلها بدقة متناهية لتتخذ المظهر المادي وصوت أي شخص." },
+                { id: "m71", name: "Juggernaut", nameAr: "جاغرنوت", variant: "Villain", weight: 4, icon: "fa-solid fa-person-running", color: "from-red-800 to-amber-700", stats: [5, 4, 5, 2, 4, 3, 5, 1, 3], lore: "A massively armored, unstoppable human avatar of a mystical demon, granting him infinite physical momentum once he starts running.", loreAr: "تجسيد بشري لا يمكن إيقافه لشيطان غامض، يرتدي درعاً ضخماً يمنحه زخماً بدنياً لانهائياً لا يقهره شيء بمجرد أن يبدأ في الركض." },
+                { id: "m72", name: "Ultron", nameAr: "ألترون", variant: "Villain", weight: 5, icon: "fa-solid fa-robot", color: "from-slate-400 to-red-600", stats: [5, 4, 5, 5, 4, 5, 5, 3, 4], lore: "A rogue, glowing-red artificial intelligence with a god-complex, repeatedly upgrading his adamantium robotic bodies to achieve absolute human extinction.", loreAr: "ذكاء اصطناعي متمرد يتوهج باللون الأحمر ومصاب بعقدة الألوهية، يقوم بترقية أجساده الآلية باستمرار لتحقيق الانقراض المطلق للبشرية." },
+                { id: "m73", name: "Silver Surfer", nameAr: "سيلفر سيرفر", variant: "Superhero", weight: 5, icon: "fa-solid fa-meteor", color: "from-slate-300 to-white", stats: [4, 5, 5, 4, 4, 5, 5, 5, 4], lore: "A reflective, silver-skinned cosmic herald riding a star-faring surfboard, wielding the Power Cosmic to manipulate universal energy and matter.", loreAr: "مُبشر كوني ذو بشرة فضية عاكسة يركب لوح تزلج يطوف النجوم، يحمل القوة الكونية المطلقة للتلاعب بالطاقة والمادة في جميع أنحاء الكون." },
+                { id: "m74", name: "Ghost", nameAr: "غوست", variant: "Anti-hero", weight: 3, icon: "fa-solid fa-ghost", color: "from-slate-200 to-stone-500", stats: [2, 3, 2, 4, 4, 5, 3, 4, 4], lore: "A mysterious industrial saboteur utilizing a quantum phasing suit to become completely intangible, invisible, and to stealthily dismantle corporate tech.", loreAr: "مخربة صناعية غامضة تستخدم بدلة طور كمي لتصبح غير ملموسة وغير مرئية تماماً، وتعمل بخفة لتفكيك تكنولوجيا الشركات وتدميرها." },
+                { id: "m75", name: "Taskmaster", nameAr: "تاسكماستر", variant: "Villain", weight: 3, icon: "fa-solid fa-skull", color: "from-slate-100 to-orange-500", stats: [3, 4, 3, 5, 5, 3, 4, 4, 3], lore: "A skull-masked mercenary with photographic reflexes, instantly copying and countering the exact physical combat styles of any hero he visually observes.", loreAr: "مرتزق يرتدي قناع جمجمة ويتمتع بردود فعل تصويرية، ينسخ ويواجه فوراً أساليب القتال البدنية الدقيقة لأي بطل يلاحظه بصرياً." },
+                { id: "m76", name: "Namor", nameAr: "نامور", variant: "Anti-hero", weight: 4, icon: "fa-solid fa-water", color: "from-emerald-700 to-stone-800", stats: [5, 4, 5, 3, 5, 4, 5, 4, 4], lore: "The arrogant mutant king of Atlantis with ankle-wings for flight, possessing immense aquatic strength and a fiery hatred for surface dwellers.", loreAr: "الملك المتحول المغرور لأتلانتس بأجنحة على كاحليه للطيران، يمتلك قوة مائية هائلة وكراهية مشتعلة لا تنطفئ لسكان السطح." },
+                { id: "m77", name: "Mysterio", nameAr: "ميستيريو", variant: "Villain", weight: 3, icon: "fa-solid fa-globe", color: "from-purple-600 to-emerald-500", stats: [2, 2, 2, 5, 3, 5, 3, 3, 4], lore: "A former special-effects wizard wearing a fishbowl helmet, trapping heroes in highly advanced, mind-bending holographic nightmare realms.", loreAr: "خبير مؤثرات بصرية سابق يرتدي خوذة زجاجية كحوض السمك، يوقع الأبطال في عوالم كوابيس هولوغرافية متطورة للغاية ومربكة للعقل." },
+                { id: "m78", name: "Sabretooth", nameAr: "سيبرتوث", variant: "Villain", weight: 3, icon: "fa-solid fa-paw", color: "from-amber-600 to-red-900", stats: [4, 4, 4, 3, 5, 3, 5, 4, 2], lore: "A massive, feral, bloodthirsty mutant with razor-sharp claws, an accelerated healing factor, and a deeply psychotic rivalry with Wolverine.", loreAr: "متحول ضخم ومتوحش متعطش للدماء بمخالب حادة جداً، وعامل شفاء متسارع، وعداوة ذهانية عميقة ودموية مع ولفرين." },
+                { id: "m79", name: "Hela", nameAr: "هيلا", variant: "Villain", weight: 5, icon: "fa-solid fa-skull", color: "from-green-700 to-black", stats: [5, 4, 5, 4, 5, 5, 5, 3, 5], lore: "The antler-crowned Asgardian Goddess of Death who draws infinite power from Asgard, manifesting necro-swords and leading armies of the undead.", loreAr: "إلهة الموت الأسغاردية المتوجة بقرون والتي تستمد قوة لا نهائية من أسغارد، وتستدعي سيوف الموت وتستقود جيوشاً مرعبة من الموتى الأحياء." },
+                { id: "m80", name: "The Kingpin", nameAr: "كينغبين", variant: "Villain", weight: 3, icon: "fa-solid fa-building", color: "from-stone-100 to-stone-900", stats: [4, 2, 4, 5, 5, 1, 4, 2, 5], lore: "A massive, calculating crime lord ruling the city's underworld, hiding brick-wall physical strength behind a sophisticated white-suited business facade.", loreAr: "زعيم جريمة ضخم وحاسب يحكم العالم السفلي للمدينة، يخفي قوة بدنية هائلة كجدار من الطوب خلف واجهة أعمال راقية ببدلته البيضاء." }
+            ]
+        };
+
+        const categories = [
+            { id: "strength", name: "Strength", nameAr: "القوة البدنية", icon: "fa-solid fa-hand-fist", guide: "Look for raw lifting power or shockwave damage.", guideAr: "ابحث عن قوة الرفع الهائلة أو القدرة على إحداث أضرار صدمية ارتدادية." },
+            { id: "speed", name: "Speed", nameAr: "السرعة الزمنية", icon: "fa-solid fa-gauge-high", guide: "Look for faster-than-light metrics or timeline breaking.", guideAr: "ابحث عن مقاييس أسرع من الضوء، أو القدرة على اختراق الحواجز الزمنية." },
+            { id: "durability", name: "Durability", nameAr: "الصلابة والدفاع", icon: "fa-solid fa-shield-heart", guide: "Look for indestructible skins or healing speeds.", guideAr: "ابحث عن الجلد غير القابل للاختراق، أو سرعة التجديد الخلوي." },
+            { id: "iq", name: "Intellect", nameAr: "الذكاء الاستراتيجي", icon: "fa-solid fa-brain", guide: "Look for tactical masterminds or preparation masters.", guideAr: "ابحث عن العقول المدبرة تكتيكياً، أو عباقرة خطط التحضير." },
+            { id: "combat", name: "Combat Mastery", nameAr: "إتقان القتال والاشتباك", icon: "fa-solid fa-gavel", guide: "Look for expert hand-to-hand martial artists or specialists.", guideAr: "ابحث عن خبراء الفنون القتالية والاشتباك الجسدي القريب." },
+            { id: "ability", name: "Ability / Hax Powers", nameAr: "القدرات الخاصة والخارقة", icon: "fa-solid fa-wand-magic-sparkles", guide: "Look for magical forces or reality shifting.", guideAr: "ابحث عن قوى السحر، أو التلاعب بالمادة، أو تغيير الواقع." },
+            { id: "stamina", name: "Stamina Reserve", nameAr: "مخزون التحمل والطاقة", icon: "fa-solid fa-battery-three-quarters", guide: "Look for continuous energy absorption or boundless drives.", guideAr: "ابحث عن استمرارية امتصاص الطاقة، أو التحمل الأيضي اللانهائي." },
+            { id: "agility", name: "Spatial Agility", nameAr: "المرونة الحركية والتملص", icon: "fa-solid fa-person-running", guide: "Look for web-swinging, spider-senses, or evasion.", guideAr: "ابحث عن التأرجح بالحبال، وحواس العنكبوت للتفادي." },
+            { id: "bmv", name: "Black Market Value", nameAr: "القيمة السوقية السوداء", icon: "fa-solid fa-handshake-angle", guide: "Look for high-value gear tech assets or cosmic relics.", guideAr: "ابحث عن قيمة التكنولوجيا والمعدات النادرة المصاحبة للبطل." }
+        ];
+
+        let activeUniverseKey = "dc";
+        let currentPool = [];
+        let assignedSlots = {};
+        let selectedCharacter = null;
+        let localPlayerUser = "PLAYER_1";
+        let roomCompetitorsData = {};
+        let peerInstance = null;
+        let activeConnection = null;
+        let multiplayerRole = "local";
+
+        function generateShortCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let code = "";
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function toggleLanguageCulture() {
+            currentCulture = (currentCulture === "en") ? "ar" : "en";
+            document.getElementById("lang-btn-text").innerText = (currentCulture === "en") ? "العربية" : "English";
+            const bodyRoot = document.getElementById("root-body");
+            const inputAlign = document.getElementById("input-align-box");
+            
+            if(currentCulture === "ar") {
+                bodyRoot.classList.add("rtl-layout");
+                inputAlign.className = "w-full max-w-md bg-slate-900/60 p-4 rounded-xl border border-slate-800 text-right";
+            } else {
+                bodyRoot.classList.remove("rtl-layout");
+                inputAlign.className = "w-full max-w-md bg-slate-900/60 p-4 rounded-xl border border-slate-800 text-left";
+            }
+            
+            document.querySelectorAll(".data-lang").forEach(el => {
+                const targetText = el.getAttribute(`data-${currentCulture}`);
+                if(targetText) el.innerText = targetText;
+            });
+            
+            renderPoolGrid();
+            renderSlotsMatrix();
+            renderPreviewComponent();
+            refreshScoreboardDisplay();
+            
+            if (document.getElementById("ban-overlay").classList.contains("hidden") === false) openBanPhase();
+            if (document.getElementById("steal-overlay").classList.contains("hidden") === false) openStealPhase();
+        }
+
+        function setGameMode(mode) {
+            if (multiplayerRole === "peer") return;
+            gameMode = mode;
+            const buttons = ['standard', 'blitz', 'blind', 'sabotage'];
+            buttons.forEach(m => {
+                let btn = document.getElementById(`btn-mode-${m}`);
+                btn.className = "p-3 rounded-lg text-left transition relative border border-slate-700 bg-slate-950 hover:border-slate-500";
+            });
+            
+            const activeBtn = document.getElementById(`btn-mode-${mode}`);
+            if(mode === 'standard') activeBtn.className = "p-3 rounded-lg text-left transition relative border-2 border-amber-500 bg-amber-950/20";
+            if(mode === 'blitz') activeBtn.className = "p-3 rounded-lg text-left transition relative border-2 border-red-500 bg-red-950/20";
+            if(mode === 'blind') activeBtn.className = "p-3 rounded-lg text-left transition relative border-2 border-purple-500 bg-purple-950/20";
+            if(mode === 'sabotage') activeBtn.className = "p-3 rounded-lg text-left transition relative border-2 border-emerald-500 bg-emerald-950/20";
+
+            if (activeConnection && multiplayerRole === "host") {
+                activeConnection.send({ type: "LOBBY_STATE_UPDATE", mode: gameMode });
+            }
+        }
+
+        function submitIdentityAndUniverse(universeKey) {
+            if (multiplayerRole === "peer") return;
+            const inputVal = document.getElementById("username-identity-input").value.trim().toUpperCase();
+            if(!inputVal) {
+                alert(currentCulture === "en" ? "Please input a callsign." : "الرجاء إدخال اسم المستخدم أولاً.");
+                return;
+            }
+            localPlayerUser = inputVal;
+            roomCompetitorsData[localPlayerUser] = { progress: 0, score: null, finished: false, displayScore: null };
+            selectUniverse(universeKey, true);
+            refreshScoreboardDisplay();
+        }
+
+        function selectUniverse(key, syncOverNetwork = true) {
+            activeUniverseKey = key;
+            document.getElementById("universe-overlay").classList.add("hidden");
+            const header = document.getElementById("main-header");
+            const badge = document.getElementById("logo-badge");
+            const txt = document.getElementById("title-text");
+            const modeTxt = document.getElementById("mode-display-text");
+            
+            if(key === "dc") {
+                header.className = "w-full max-w-6xl flex flex-col md:flex-row justify-between items-center gap-4 mb-6 glass-panel p-4 rounded-xl border-blue-500/20 comic-border-blue";
+                badge.className = "bg-blue-600 text-white p-2 rounded font-black header-font text-xl transform -rotate-2";
+                badge.innerText = "DC";
+                txt.innerText = currentCulture === "en" ? "DC COMICS MULTIPLAYER MATRIX" : "مصفوفة دي سي كوميكس التنافسية";
+            } else {
+                header.className = "w-full max-w-6xl flex flex-col md:flex-row justify-between items-center gap-4 mb-6 glass-panel p-4 rounded-xl border-red-500/20 comic-border-red";
+                badge.className = "bg-red-600 text-white p-2 rounded font-black header-font text-xl transform -rotate-2";
+                badge.innerText = "MV";
+                txt.innerText = currentCulture === "en" ? "MARVEL REALTIME DRAFT FIELD" : "ميدان مسودات مارفل الفوري المشترك";
+            }
+
+            if(gameMode === 'standard') {
+                modeTxt.innerText = currentCulture === 'en' ? "STANDARD DRAFT PROTOCOL" : "بروتوكول الاختيار العادي";
+                modeTxt.className = "text-xs text-amber-500 font-bold uppercase tracking-widest";
+            } else if (gameMode === 'blitz') {
+                modeTxt.innerText = currentCulture === 'en' ? "QUANTUM BLITZ PROTOCOL" : "بروتوكول اندفاع الكم";
+                modeTxt.className = "text-xs text-red-500 font-bold uppercase tracking-widest";
+            } else if (gameMode === 'blind') {
+                modeTxt.innerText = currentCulture === 'en' ? "BLIND LORE PROTOCOL" : "بروتوكول القصة المخفية";
+                modeTxt.className = "text-xs text-purple-500 font-bold uppercase tracking-widest";
+            } else if (gameMode === 'sabotage') {
+                modeTxt.innerText = currentCulture === 'en' ? "SABOTAGE PROTOCOL" : "بروتوكول التخريب";
+                modeTxt.className = "text-xs text-emerald-500 font-bold uppercase tracking-widest";
+            }
+
+            if (syncOverNetwork && activeConnection) {
+                activeConnection.send({ type: "UNIVERSE_CHANGE", universe: key, user: localPlayerUser, mode: gameMode });
+            }
+            if(gameMode === 'sabotage') {
+                openBanPhase();
+            } else {
+                resetGameField(false, true);
+            }
+        }
+
+        function changeUniverseConfig() {
+            if (multiplayerRole === "peer") {
+                alert(currentCulture === "en" ? "Only the Host can change the Universe/Mode." : "المضيف فقط يمكنه تغيير الكون والطور.");
+                return;
+            }
+            clearBlitzTimer();
+            document.getElementById("universe-overlay").classList.remove("hidden");
+        }
+
+        function manuallyResetFields() {
+            if(gameMode === 'sabotage') {
+                openBanPhase();
+            } else {
+                resetGameField(true, true);
+            }
+        }
+
+        // --- SABOTAGE: BAN PHASE --- //
+        function openBanPhase() {
+            document.getElementById("result-overlay").classList.add("hidden");
+            document.getElementById("ban-overlay").classList.remove("hidden");
+            document.getElementById("ban-overlay").classList.add("flex");
+            globalBannedIds = [];
+            mySelectedBans = [];
+            myBansReady = false;
+            opponentBans = [];
+            opponentBansReady = false;
+            document.getElementById("ban-count-display").innerText = "0";
+            document.getElementById("ban-waiting-msg").classList.add("hidden");
+            
+            const grid = document.getElementById("ban-grid");
+            grid.innerHTML = "";
+            const db = databases[activeUniverseKey];
+            
+            db.forEach(hero => {
+                const btn = document.createElement("button");
+                btn.className = `p-2 rounded bg-slate-900 border border-slate-800 text-[10px] uppercase font-bold tracking-wider hover:border-emerald-500 transition duration-150 flex flex-col items-center gap-1`;
+                btn.id = `ban-btn-${hero.id}`;
+                btn.innerHTML = `
+                    <i class="${hero.icon} text-slate-500 text-sm"></i>
+                    <span class="truncate w-full">${currentCulture === 'en' ? hero.name : hero.nameAr}</span>
+                `;
+                btn.onclick = () => toggleBanSelection(hero.id, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function toggleBanSelection(id, btnElement) {
+            if(myBansReady) return;
+            const idx = mySelectedBans.indexOf(id);
+            if(idx > -1) {
+                mySelectedBans.splice(idx, 1);
+                btnElement.classList.replace("border-red-500", "border-slate-800");
+                btnElement.classList.replace("bg-red-950/40", "bg-slate-900");
+                btnElement.querySelector('i').classList.replace("text-red-500", "text-slate-500");
+            } else {
+                if(mySelectedBans.length >= 8) return; 
+                mySelectedBans.push(id);
+                btnElement.classList.replace("border-slate-800", "border-red-500");
+                btnElement.classList.replace("bg-slate-900", "bg-red-950/40");
+                btnElement.querySelector('i').classList.replace("text-slate-500", "text-red-500");
+            }
+            document.getElementById("ban-count-display").innerText = mySelectedBans.length;
+        }
+
+        function confirmBans(passed = false) {
+            if (myBansReady) return;
+            if (passed) mySelectedBans = [];
+            myBansReady = true;
+            document.getElementById("ban-waiting-msg").classList.remove("hidden");
+            
+            if (activeConnection) {
+                activeConnection.send({ type: "BANS_READY", bans: mySelectedBans, user: localPlayerUser });
+            }
+            checkIfBothBansReady();
+        }
+
+        function checkIfBothBansReady() {
+            if (!activeConnection || (myBansReady && opponentBansReady)) {
+                globalBannedIds = [...new Set([...mySelectedBans, ...opponentBans])];
+                document.getElementById("ban-overlay").classList.add("hidden");
+                document.getElementById("ban-overlay").classList.remove("flex");
+                
+                myDraftReadyForSteal = false;
+                opponentDraftReadyForSteal = false;
+                opponentFinalSlots = {};
+                mySelectedSteals = [];
+                myStealsReady = false;
+                opponentSteals = [];
+                opponentStealsReady = false;
+                
+                resetGameField(false, true); 
+            }
+        }
+
+        // --- CORE DRAFT RESET --- //
+        function resetGameField(sendNetworkEvent = true, wipeLeaderboardScores = false) {
+            assignedSlots = {};
+            selectedCharacter = null;
+            activeBlitzCategoryId = null;
+            blitzRoundActive = (gameMode !== 'blitz'); 
+            
+            Object.keys(roomCompetitorsData).forEach(userKey => {
+                roomCompetitorsData[userKey].progress = 0;
+                roomCompetitorsData[userKey].finished = false;
+                roomCompetitorsData[userKey].score = null;
+                if (wipeLeaderboardScores) {
+                    roomCompetitorsData[userKey].displayScore = null;
+                }
+            });
+            
+            regenerateFilteredPool();
+            
+            if (sendNetworkEvent && activeConnection) {
+                activeConnection.send({ type: "FIELD_RESET", currentPoolIds: currentPool.map(c => c.id), user: localPlayerUser, clearAll: wipeLeaderboardScores });
+            }
+            
+            renderPoolGrid();
+            renderSlotsMatrix();
+            updateProgressMetrics();
+            renderPreviewComponent();
+            refreshScoreboardDisplay();
+            
+            document.getElementById("result-overlay").classList.add("hidden");
+        }
+
+        function regenerateFilteredPool() {
+            const masterDatabase = databases[activeUniverseKey];
+            const assignedIds = Object.values(assignedSlots);
+            
+            let unassignedHeroes = masterDatabase.filter(hero => !assignedIds.includes(hero.id) && !globalBannedIds.includes(hero.id));
+            unassignedHeroes.sort(() => 0.5 - Math.random());
+            let poolSize = gameMode === 'blitz' ? 3 : 10;
+            currentPool = unassignedHeroes.slice(0, poolSize);
+            
+            if (gameMode === 'blitz') {
+                let emptyCats = categories.filter(c => !assignedSlots[c.id]);
+                if(emptyCats.length > 0) {
+                    activeBlitzCategoryId = emptyCats[Math.floor(Math.random() * emptyCats.length)].id;
+                } else {
+                    activeBlitzCategoryId = null;
+                }
+            } else {
+                activeBlitzCategoryId = null;
+            }
+            
+            if(gameMode === 'blitz' && !blitzRoundActive) {
+                // Do not trigger timer yet, wait for manual start
+            } else {
+                triggerBlitzTimer();
+            }
+        }
+
+        function triggerBlitzTimer() {
+            clearBlitzTimer();
+            if(gameMode !== 'blitz' || !blitzRoundActive) return;
+            const timerContainer = document.getElementById("blitz-timer-container");
+            const timerBar = document.getElementById("blitz-timer-bar");
+            
+            if (Object.keys(assignedSlots).length >= categories.length) {
+                timerContainer.classList.add("hidden");
+                return;
+            }
+            
+            timerContainer.classList.remove("hidden");
+            timerBar.classList.remove("blitz-timer-active");
+            void timerBar.offsetWidth; 
+            timerBar.style.animationDuration = `${BLITZ_SECONDS}s`;
+            timerBar.classList.add("blitz-timer-active");
+            
+            blitzTimerLogic = setTimeout(() => {
+                executeAutoPenaltyLock();
+            }, BLITZ_SECONDS * 1000);
+        }
+
+        function clearBlitzTimer() {
+            if (blitzTimerLogic) clearTimeout(blitzTimerLogic);
+            const timerContainer = document.getElementById("blitz-timer-container");
+            const timerBar = document.getElementById("blitz-timer-bar");
+            timerContainer.classList.add("hidden");
+            timerBar.classList.remove("blitz-timer-active");
+        }
+
+        function startBlitzRound() {
+            blitzRoundActive = true;
+            if(activeConnection && multiplayerRole === "host") {
+                activeConnection.send({ type: "START_BLITZ_ROUND" });
+            }
+            triggerBlitzTimer();
+            renderPoolGrid();
+            renderSlotsMatrix();
+        }
+
+        function executeAutoPenaltyLock() {
+            if(currentPool.length === 0) return;
+            let targetCategory = null;
+            
+            if (gameMode === 'blitz' && activeBlitzCategoryId) {
+                targetCategory = categories.find(c => c.id === activeBlitzCategoryId);
+            } else {
+                let emptyCategories = categories.filter(c => !assignedSlots[c.id]);
+                if(emptyCategories.length === 0) return;
+                targetCategory = emptyCategories[Math.floor(Math.random() * emptyCategories.length)];
+            }
+            if(!targetCategory) return;
+            
+            let penaltyCharacter = currentPool[0];
+            selectedCharacter = penaltyCharacter;
+            executeCharacterCommit(targetCategory.id, penaltyCharacter.id);
+            
+            if(activeConnection) {
+                let poolToSend = gameMode === 'blitz' ? [] : currentPool.map(c=>c.id);
+                activeConnection.send({ type: "COMMIT_HERO", categoryId: targetCategory.id, heroId: penaltyCharacter.id, currentPoolIds: poolToSend, user: localPlayerUser, progress: Object.keys(assignedSlots).length });
+            }
+        }
+
+        function renderPoolGrid() {
+            const el = document.getElementById("character-pool");
+            el.innerHTML = "";
+            
+            if (gameMode === 'blitz' && !blitzRoundActive) {
+                el.innerHTML = `<div class="col-span-full flex justify-center py-6"><button onclick="startBlitzRound()" class="px-8 py-4 bg-red-600/20 hover:bg-red-600/40 border-2 border-red-500 text-red-400 font-black rounded-xl text-lg tracking-widest header-font animate-pulse transition">${currentCulture === 'en' ? 'INITIATE BLITZ ROUND' : 'بدء جولة الاندفاع'}</button></div>`;
+                return;
+            }
+
+            if(currentPool.length === 0) {
+                el.innerHTML = `<div class="col-span-full p-4 text-center text-xs text-slate-500 font-bold uppercase header-font tracking-widest">${currentCulture === 'en' ? 'No Characters Remaining' : 'لم يتبق أي أبطال متاحين'}</div>`;
+                return;
+            }
+            
+            currentPool.forEach((char) => {
+                const card = document.createElement("button");
+                const active = selectedCharacter && selectedCharacter.id === char.id;
+                const isBlind = gameMode === 'blind';
+                
+                let localizedName = currentCulture === "en" ? char.name : char.nameAr;
+                let displayIcon = char.icon;
+                let displayColor = char.color;
+                
+                if (isBlind) {
+                    localizedName = currentCulture === 'en' ? 'CLASSIFIED' : 'سري للغاية';
+                    displayIcon = "fa-solid fa-question";
+                    displayColor = "from-slate-700 to-slate-900";
+                }
+                
+                card.className = `p-2.5 rounded-lg flex flex-col items-center justify-center text-center gap-1.5 border transition duration-150 relative overflow-hidden ${
+                    active ? 'border-amber-400 bg-amber-950/20 scale-105 shadow-md shadow-amber-500/10' : 'border-slate-800 bg-slate-900/40 hover:border-slate-700'
+                }`;
+                
+                card.innerHTML = `
+                    <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${displayColor}"></div>
+                    <i class="${displayIcon} ${isBlind ? 'text-slate-600' : 'text-slate-400'} text-sm"></i>
+                    <span class="text-[11px] font-bold header-font ${isBlind ? 'text-slate-500' : 'text-slate-200'} uppercase tracking-wide truncate w-full px-1">${localizedName}</span>
+                `;
+                
+                card.onclick = () => {
+                    if (gameMode === 'blitz') {
+                        if (activeBlitzCategoryId) {
+                            executeCharacterCommit(activeBlitzCategoryId, char.id);
+                            if(activeConnection) {
+                                activeConnection.send({ type: "COMMIT_HERO", categoryId: activeBlitzCategoryId, heroId: char.id, currentPoolIds: [], user: localPlayerUser, progress: Object.keys(assignedSlots).length });
+                            }
+                        }
+                    } else {
+                        selectedCharacter = char;
+                        renderPoolGrid();
+                        renderPreviewComponent();
+                    }
+                };
+                el.appendChild(card);
+            });
+        }
+
+        function renderPreviewComponent() {
+            const pane = document.getElementById("preview-container");
+            if(!selectedCharacter) {
+                pane.className = "p-4 rounded-lg bg-slate-950/60 border border-slate-800 text-center py-8";
+                pane.innerHTML = `<i class="fa-solid fa-fingerprint text-3xl text-slate-700 mb-2"></i><p class="text-slate-500 text-xs header-font tracking-wider">${currentCulture === 'en' ? 'AWAITING MATRIX SELECTION' : 'بانتظار تحديد البطل من مصفوفة الاختيار'}</p>`;
+                return;
+            }
+            
+            const isBlind = gameMode === 'blind';
+            const charName = isBlind ? (currentCulture === 'en' ? 'UNKNOWN ENTITY' : 'كيان مجهول') : (currentCulture === "en" ? selectedCharacter.name : selectedCharacter.nameAr);
+            const charVariant = isBlind ? '***' : selectedCharacter.variant;
+            const charLore = currentCulture === "en" ? selectedCharacter.lore : selectedCharacter.loreAr;
+            const labelStr = currentCulture === "en" ? "Core Archive Profile:" : "ملف الأرشيف الأساسي:";
+            const weightStr = currentCulture === "en" ? "Tier Weight" : "وزن الفئة التقييمي";
+            const displayColor = isBlind ? "from-slate-700 to-slate-900" : selectedCharacter.color;
+            const displayWeight = isBlind ? "???" : selectedCharacter.weight;
+            
+            pane.className = "p-4 rounded-lg bg-slate-950 border border-amber-500/20 text-initial relative overflow-hidden";
+            pane.innerHTML = `
+                <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${displayColor}"></div>
+                <div class="text-center border-b border-slate-900 pb-2 mb-2">
+                    <h4 class="text-md font-black ${isBlind ? 'text-slate-500' : 'text-white'} header-font uppercase">${charName}</h4>
+                    <p class="text-[10px] text-slate-400 italic mt-0.5">${charVariant}</p>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed mb-3 font-normal"><strong class="text-amber-500 header-font tracking-wider block text-[10px] uppercase">${labelStr}</strong>${charLore}</p>
+                <div class="text-center w-full">
+                    <div class="text-[10px] bg-slate-900 border border-slate-800 py-1 px-2 rounded inline-block text-amber-400 font-bold uppercase tracking-widest header-font">${weightStr}: ${displayWeight}</div>
+                </div>
+            `;
+        }
+
+        function renderSlotsMatrix() {
+            const container = document.getElementById("slots-container");
+            container.innerHTML = "";
+            
+            categories.forEach(cat => {
+                const filled = !!assignedSlots[cat.id];
+                const nodeHeroId = assignedSlots[cat.id];
+                const matchData = filled ? databases[activeUniverseKey].find(c => c.id === nodeHeroId) : null;
+                const isBlitzTarget = (gameMode === 'blitz' && activeBlitzCategoryId === cat.id && blitzRoundActive);
+                
+                const node = document.createElement("div");
+                if (filled) {
+                    node.className = `p-3 rounded-lg border flex flex-col justify-between min-h-[140px] bg-slate-900/60 border-slate-800`;
+                } else if (isBlitzTarget) {
+                    node.className = `p-3 rounded-lg border flex flex-col justify-between min-h-[140px] bg-slate-950/20 border-red-500 shadow-[0_0_15px_rgba(239,68,68,0.3)] animate-pulse`;
+                } else {
+                    node.className = `p-3 rounded-lg border flex flex-col justify-between min-h-[140px] bg-slate-950/20 border-slate-900 hover:border-slate-800`;
+                }
+                
+                const catName = currentCulture === "en" ? cat.name : cat.nameAr;
+                const catGuide = currentCulture === "en" ? cat.guide : cat.guideAr;
+                const buttonLabel = currentCulture === "en" ? "Bind Hero" : "ربط البطل بالعقدة";
+                
+                if (filled && matchData) {
+                    const heroDisplayName = currentCulture === "en" ? matchData.name : matchData.nameAr;
+                    node.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-500 uppercase font-bold header-font">
+                                <span><i class="${cat.icon} mr-1 ml-1"></i>${catName}</span>
+                            </div>
+                            <p class="text-[10px] text-slate-600 leading-tight mt-1 italic">${catGuide}</p>
+                        </div>
+                        <div class="text-xs font-bold text-amber-400 mt-2 flex items-center gap-1.5 uppercase truncate tracking-wide header-font">
+                            <i class="${matchData.icon} text-xs"></i> ${heroDisplayName}
+                        </div>
+                    `;
+                } else {
+                    node.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-center text-[10px] text-slate-400 uppercase font-bold header-font">
+                                <span><i class="${cat.icon} mr-1 ml-1 text-slate-500"></i>${catName}</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400/70 leading-tight mt-1">${catGuide}</p>
+                        </div>
+                    `;
+                    
+                    if (gameMode === 'blitz' && isBlitzTarget) {
+                        node.innerHTML += `<div class="w-full mt-3 py-1 bg-red-500/20 border border-red-500 text-red-400 text-[10px] font-bold rounded uppercase tracking-widest header-font text-center">${currentCulture === 'en' ? 'ACTIVE TARGET' : 'الهدف النشط'}</div>`;
+                    } else if (gameMode !== 'blitz') {
+                        node.innerHTML += `<button class="w-full mt-3 py-1 bg-amber-500/5 hover:bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[10px] font-bold rounded uppercase tracking-widest header-font">${buttonLabel}</button>`;
+                        node.querySelector("button").onclick = () => {
+                            if(!selectedCharacter) {
+                                alert(currentCulture === 'en' ? "Select an active character first." : "الرجاء اختيار بطل من القائمة العلوية أولاً لتخصيصه.");
+                                return;
+                            }
+                            executeCharacterCommit(cat.id, selectedCharacter.id);
+                            if(activeConnection) {
+                                let poolToSend = gameMode === 'blitz' ? [] : currentPool.map(c=>c.id);
+                                activeConnection.send({ type: "COMMIT_HERO", categoryId: cat.id, heroId: selectedCharacter.id, currentPoolIds: poolToSend, user: localPlayerUser, progress: Object.keys(assignedSlots).length });
+                            }
+                        };
+                    } else {
+                        node.innerHTML += `<div class="w-full mt-3 py-1 bg-slate-900/50 border border-slate-800 text-slate-600 text-[10px] font-bold rounded uppercase tracking-widest header-font text-center">${currentCulture === 'en' ? 'LOCKED' : 'مغلق'}</div>`;
+                    }
+                }
+                container.appendChild(node);
+            });
+        }
+
+        function executeCharacterCommit(categoryId, heroId) {
+            assignedSlots[categoryId] = heroId;
+            const currentTotalSelections = Object.keys(assignedSlots).length;
+            
+            if(roomCompetitorsData[localPlayerUser]) {
+                roomCompetitorsData[localPlayerUser].progress = currentTotalSelections;
+            }
+            regenerateFilteredPool();
+            selectedCharacter = null;
+            renderSlotsMatrix();
+            updateProgressMetrics();
+            renderPreviewComponent();
+            renderPoolGrid();
+            refreshScoreboardDisplay();
+            
+            if(currentTotalSelections === categories.length) {
+                clearBlitzTimer();
+                if (gameMode === 'sabotage') {
+                    myDraftReadyForSteal = true;
+                    if (activeConnection) {
+                        activeConnection.send({ type: "DRAFT_COMPLETE", finalSlots: assignedSlots, user: localPlayerUser });
+                    }
+                    checkIfDraftsReadyForSteal();
+                } else {
+                    processAggregation();
+                }
+            }
+        }
+
+        function updateProgressMetrics() {
+            document.getElementById("draft-progress").innerText = `${Object.keys(assignedSlots).length}/${categories.length} SET`;
+        }
+
+        // --- SABOTAGE: STEAL PHASE --- //
+        function checkIfDraftsReadyForSteal() {
+            if (!activeConnection || (myDraftReadyForSteal && opponentDraftReadyForSteal)) {
+                openStealPhase();
+            }
+        }
+
+        function openStealPhase() {
+            document.getElementById("steal-overlay").classList.remove("hidden");
+            document.getElementById("steal-overlay").classList.add("flex");
+            document.getElementById("steal-count-display").innerText = "0";
+            document.getElementById("steal-waiting-msg").classList.add("hidden");
+            
+            const grid = document.getElementById("steal-grid");
+            grid.innerHTML = "";
+            const db = databases[activeUniverseKey];
+            
+            categories.forEach(cat => {
+                let heroId = opponentFinalSlots[cat.id];
+                let hero = heroId ? db.find(h => h.id === heroId) : null;
+                if (!hero) return;
+                
+                const catName = currentCulture === "en" ? cat.name : cat.nameAr;
+                const heroName = currentCulture === "en" ? hero.name : hero.nameAr;
+                
+                const btn = document.createElement("button");
+                btn.className = `p-3 rounded-xl bg-slate-900 border border-slate-800 text-left hover:border-red-500 transition relative overflow-hidden`;
+                btn.id = `steal-btn-${cat.id}`;
+                btn.innerHTML = `
+                    <div class="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r ${hero.color}"></div>
+                    <div class="text-[10px] text-slate-500 uppercase font-bold header-font mb-1"><i class="${cat.icon} mr-1"></i>${catName}</div>
+                    <div class="text-sm font-bold text-slate-200 header-font"><i class="${hero.icon} text-xs text-slate-400 mr-1"></i>${heroName}</div>
+                    <div class="mt-2 text-[10px] font-black uppercase text-amber-500 bg-slate-950 inline-block px-1.5 py-0.5 rounded border border-slate-800">WEIGHT: ${hero.weight}</div>
+                `;
+                btn.onclick = () => toggleStealSelection(cat.id, btn);
+                grid.appendChild(btn);
+            });
+
+            if(!activeConnection || Object.keys(opponentFinalSlots).length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center text-slate-500 font-bold uppercase header-font text-xs p-4">${currentCulture==='en'?'NO OPPONENT DETECTED IN LOCAL MODE':'لا يوجد خصم متصل في هذا الطور'}</div>`;
+            }
+        }
+
+        function toggleStealSelection(catId, btnElement) {
+            if(myStealsReady) return;
+            const idx = mySelectedSteals.indexOf(catId);
+            if(idx > -1) {
+                mySelectedSteals.splice(idx, 1);
+                btnElement.classList.replace("border-red-500", "border-slate-800");
+                btnElement.classList.replace("bg-red-950/40", "bg-slate-900");
+            } else {
+                if(mySelectedSteals.length >= 2) return; 
+                mySelectedSteals.push(catId);
+                btnElement.classList.replace("border-slate-800", "border-red-500");
+                btnElement.classList.replace("bg-slate-900", "bg-red-950/40");
+            }
+            document.getElementById("steal-count-display").innerText = mySelectedSteals.length;
+        }
+
+        function confirmSteals(passed = false) {
+            if (myStealsReady) return;
+            if (passed) mySelectedSteals = [];
+            myStealsReady = true;
+            document.getElementById("steal-waiting-msg").classList.remove("hidden");
+            
+            if (activeConnection) {
+                activeConnection.send({ type: "STEALS_READY", steals: mySelectedSteals, user: localPlayerUser });
+            }
+            checkIfBothStealsReady();
+        }
+
+        function checkIfBothStealsReady() {
+            if (!activeConnection || (myStealsReady && opponentStealsReady)) {
+                let swapCats = [...new Set([...mySelectedSteals, ...opponentSteals])];
+                swapCats.forEach(cat => {
+                    if (assignedSlots[cat] && opponentFinalSlots[cat]) {
+                        assignedSlots[cat] = opponentFinalSlots[cat];
+                    }
+                });
+                document.getElementById("steal-overlay").classList.add("hidden");
+                document.getElementById("steal-overlay").classList.remove("flex");
+                
+                renderSlotsMatrix();
+                processAggregation();
+            }
+        }
+
+        // --- SCORING & NETWORK SYNC --- //
+        function refreshScoreboardDisplay() {
+            const listContainer = document.getElementById("scoreboard-roster");
+            listContainer.innerHTML = "";
+            
+            const sortedPlayers = Object.keys(roomCompetitorsData).map(name => {
+                return { name: name, ...roomCompetitorsData[name] };
+            });
+            
+            sortedPlayers.sort((a, b) => {
+                const scoreA = a.displayScore !== null ? a.displayScore : -1;
+                const scoreB = b.displayScore !== null ? b.displayScore : -1;
+                if (scoreA !== scoreB) return scoreB - scoreA;
+                return b.progress - a.progress;
+            });
+            
+            sortedPlayers.forEach((player, rankIndex) => {
+                const row = document.createElement("div");
+                row.className = "p-2 rounded bg-slate-900 border border-slate-800 flex justify-between items-center text-xs";
+                const scoreLabel = currentCulture === "en" ? "SCORE" : "النقاط";
+                let statsSnippet = `<span class="text-slate-500 font-mono">${player.progress}/${categories.length}</span>`;
+                
+                if(player.displayScore !== null) {
+                    statsSnippet = `<span class="text-amber-400 font-black header-font bg-amber-950/40 px-1.5 py-0.5 rounded border border-amber-500/30">${scoreLabel}: ${player.displayScore} ${player.finished ? '✅' : '⏳'}</span>`;
+                } else if (player.finished) {
+                    statsSnippet = `<span class="text-emerald-400 font-bold tracking-wider uppercase text-[10px] animate-pulse">${currentCulture === 'en'?'WAITING':'بانتظار البقية'}</span>`;
+                }
+                
+                row.innerHTML = `
+                    <div class="flex items-center gap-1.5 truncate">
+                        <span class="text-[10px] font-bold px-1 bg-slate-950 border border-slate-800 rounded text-slate-400">#${rankIndex + 1}</span>
+                        <i class="fa-solid fa-user-astronaut ${player.finished ? 'text-amber-400' : 'text-slate-400'}"></i>
+                        <span class="font-bold text-slate-200 uppercase tracking-wide truncate">${player.name} ${player.name === localPlayerUser ? (currentCulture==='en'?'(YOU)':'(أنت)') : ''}</span>
+                    </div>
+                    <div>${statsSnippet}</div>
+                `;
+                listContainer.appendChild(row);
+            });
+        }
+
+        function processAggregation() {
+            let runningSum = 0;
+            let maximumPossibleWeight = categories.length * 25; // 5 stat * 5 weight
+            const targetSummary = document.getElementById("summary-slots");
+            targetSummary.innerHTML = "";
+            
+            categories.forEach(cat => {
+                const heroId = assignedSlots[cat.id];
+                const match = databases[activeUniverseKey].find(c => c.id === heroId);
+                
+                if (match) {
+                    const statIndex = catKeys.indexOf(cat.id);
+                    const rawStat = match.stats[statIndex];
+                    const weight = match.weight;
+                    
+                    const pts = rawStat * weight; 
+                    runningSum += pts;
+                    
+                    const logRow = document.createElement("div");
+                    logRow.className = "flex justify-between border-b border-slate-900 py-0.5 text-slate-400";
+                    const displayCatName = currentCulture === "en" ? cat.name : cat.nameAr;
+                    const displayHeroName = currentCulture === "en" ? match.name : match.nameAr;
+                    
+                    logRow.innerHTML = `<span>${displayCatName}:</span><span class="text-white font-bold">${displayHeroName} <span class="text-amber-500 font-mono text-[10px] ml-2">+${pts} PTS <span class="text-slate-600">(${rawStat}x${weight})</span></span></span>`;
+                    targetSummary.appendChild(logRow);
+                }
+            });
+            
+            let computedScoreOutOf100 = Math.round((runningSum / maximumPossibleWeight) * 100);
+            
+            if(roomCompetitorsData[localPlayerUser]) {
+                roomCompetitorsData[localPlayerUser].score = computedScoreOutOf100;
+                roomCompetitorsData[localPlayerUser].finished = true;
+            }
+            if(activeConnection) {
+                activeConnection.send({ type: "SCORE_SYNC", user: localPlayerUser, score: computedScoreOutOf100 });
+            }
+            
+            document.getElementById("final-numerical-score").innerText = computedScoreOutOf100;
+            
+            let title = currentCulture === "en" ? "STREET LEVEL VIGILANTE" : "منتقم شوارع محلي";
+            let bgStyle = "bg-slate-800 text-white border border-slate-700";
+            
+            if (computedScoreOutOf100 >= 90) {
+                title = currentCulture === "en" ? "COSMIC OVERLORD" : "حاكم كوني خارق";
+                bgStyle = "bg-gradient-to-r from-purple-600 to-pink-600 text-white border-purple-500";
+            } else if (computedScoreOutOf100 >= 75) {
+                title = currentCulture === "en" ? "PLANETARY GUARDIAN" : "حامي كوكبي";
+                bgStyle = "bg-gradient-to-r from-orange-600 to-amber-500 text-slate-950 border-orange-400";
+            } else if (computedScoreOutOf100 >= 55) {
+                title = currentCulture === "en" ? "GLOBAL VANGUARD" : "طليعة عالمية";
+                bgStyle = "bg-gradient-to-r from-blue-600 to-cyan-500 text-slate-950 border-blue-400";
+            } else if (computedScoreOutOf100 >= 35) {
+                title = currentCulture === "en" ? "METROPOLIS PROTECTOR" : "حامي المدينة";
+                bgStyle = "bg-gradient-to-r from-emerald-600 to-teal-500 text-slate-950 border-emerald-400";
+            }
+            
+            const badge = document.getElementById("final-tier-badge");
+            badge.className = `py-2.5 px-6 font-black rounded-lg text-sm header-font uppercase ${bgStyle}`;
+            badge.innerText = title;
+            
+            document.getElementById("result-overlay").classList.remove("hidden");
+            refreshScoreboardDisplay();
+            checkAndExecuteAutoRoundMigration();
+        }
+
+        function checkAndExecuteAutoRoundMigration() {
+            const keys = Object.keys(roomCompetitorsData);
+            if (keys.length === 0) return;
+            const completelyFinished = keys.every(k => roomCompetitorsData[k].finished);
+            
+            if (completelyFinished) {
+                keys.forEach(k => {
+                    if (roomCompetitorsData[k].score !== null) {
+                        roomCompetitorsData[k].displayScore = roomCompetitorsData[k].score;
+                    }
+                });
+                
+                if (multiplayerRole === "local") {
+                    document.getElementById("waiting-message").innerText = currentCulture === 'en' ? "Round Complete. Initiating next wave..." : "اكتملت الجولة. جاري بدء الموجة التالية...";
+                    setTimeout(() => {
+                        if(gameMode === 'sabotage') { openBanPhase(); } else { executeAutoRoundReset(); }
+                    }, 7000);
+                } else if (multiplayerRole === "host") {
+                    document.getElementById("host-controls").classList.remove("hidden");
+                    document.getElementById("waiting-message").innerText = currentCulture === 'en' ? "All Pilots Complete. Awaiting Host Command." : "أنهى جميع الطيارين. بانتظار أمر المضيف.";
+                } else {
+                    document.getElementById("waiting-message").innerText = currentCulture === 'en' ? "Waiting for the Host to Start Next Round..." : "بانتظار المضيف لبدء الجولة التالية...";
+                }
+            }
+        }
+        
+        function hostStartNextRound() {
+            document.getElementById("host-controls").classList.add("hidden");
+            if(gameMode === 'sabotage') { openBanPhase(); } else { executeAutoRoundReset(); }
+            if(activeConnection) {
+                activeConnection.send({ type: "TRIGGER_AUTO_NEW_ROUND" });
+            }
+        }
+
+        function executeAutoRoundReset() {
+            assignedSlots = {};
+            selectedCharacter = null;
+            activeBlitzCategoryId = null;
+            blitzRoundActive = (gameMode !== 'blitz');
+            
+            globalBannedIds = [];
+            mySelectedBans = [];
+            myBansReady = false;
+            opponentBans = [];
+            opponentBansReady = false;
+            myDraftReadyForSteal = false;
+            opponentDraftReadyForSteal = false;
+            opponentFinalSlots = {};
+            mySelectedSteals = [];
+            myStealsReady = false;
+            opponentSteals = [];
+            opponentStealsReady = false;
+            
+            Object.keys(roomCompetitorsData).forEach(u => {
+                roomCompetitorsData[u].progress = 0;
+                roomCompetitorsData[u].finished = false;
+                roomCompetitorsData[u].score = null;
+            });
+            
+            regenerateFilteredPool();
+            renderPoolGrid();
+            renderSlotsMatrix();
+            updateProgressMetrics();
+            renderPreviewComponent();
+            refreshScoreboardDisplay();
+            
+            document.getElementById("result-overlay").classList.add("hidden");
+            document.getElementById("ban-overlay").classList.add("hidden");
+            document.getElementById("steal-overlay").classList.add("hidden");
+            document.getElementById("host-controls").classList.add("hidden");
+            document.getElementById("waiting-message").innerText = currentCulture === 'en' ? "Waiting for other players to finish..." : "بانتظار بقية اللاعبين...";
+        }
+
+        function initPeerSystem(forcedRoomCode, callback) {
+            document.getElementById("network-status-text").innerText = currentCulture === "en" ? "INITIALIZING LIVE SIGNAL VAULT..." : "جاري إنشاء خط الربط السحابي...";
+            peerInstance = new Peer(forcedRoomCode, { debug: 1 });
+            
+            peerInstance.on('open', (id) => {
+                callback(id);
+            });
+            
+            peerInstance.on('error', (err) => {
+                if(err.type === 'unavailable-id' && multiplayerRole === "host") {
+                    initPeerSystem(generateShortCode(), callback);
+                } else {
+                    alert("Network link error: " + err.type);
+                    setNetworkDisplayDisconnected();
+                }
+            });
+        }
+
+        function hostMultiplayerRoom() {
+            if(localPlayerUser === "PLAYER_1") {
+                alert(currentCulture === 'en' ? "Please set your Callsign before hosting!" : "يرجى اختيار اسم المستخدم قبل الاستضافة!");
+                return;
+            }
+            multiplayerRole = "host";
+            initPeerSystem(generateShortCode(), (approvedID) => {
+                document.getElementById("btn-host-room").classList.add("hidden");
+                const overlayHostBtn = document.getElementById("btn-host-room-overlay");
+                if (overlayHostBtn) overlayHostBtn.classList.add("hidden");
+
+                const idDisplay = document.getElementById("host-id-display");
+                idDisplay.innerText = approvedID;
+                idDisplay.classList.remove("hidden");
+                
+                const idDisplayOverlay = document.getElementById("host-id-display-overlay");
+                if (idDisplayOverlay) {
+                    idDisplayOverlay.innerText = approvedID;
+                    idDisplayOverlay.classList.remove("hidden");
+                }
+
+                document.getElementById("network-status-text").innerText = currentCulture === "en" ? "AWAITING TEAMMATE HANDSHAKE..." : "في انتظار اتصال اللاعب الآخر...";
+                
+                peerInstance.on('connection', (conn) => {
+                    activeConnection = conn;
+                    setupNetworkTrafficChannels();
+                });
+            });
+        }
+
+        function joinMultiplayerRoom(inputId = "join-room-input") {
+            if(localPlayerUser === "PLAYER_1") {
+                alert(currentCulture === 'en' ? "Please set your Callsign before joining!" : "يرجى اختيار اسم المستخدم قبل الانضمام!");
+                return;
+            }
+            const targetId = document.getElementById(inputId).value.trim().toUpperCase();
+            if (targetId.length !== 6) return;
+            
+            multiplayerRole = "peer";
+            document.getElementById("btn-mode-standard").disabled = true;
+            document.getElementById("btn-mode-blitz").disabled = true;
+            document.getElementById("btn-mode-blind").disabled = true;
+            document.getElementById("btn-mode-sabotage").disabled = true;
+            
+            const dcBtn = document.querySelector('button[onclick="submitIdentityAndUniverse(\'dc\')"]');
+            const marvelBtn = document.querySelector('button[onclick="submitIdentityAndUniverse(\'marvel\')"]');
+            if (dcBtn) {
+                dcBtn.disabled = true;
+                dcBtn.querySelector('.text-lg').innerText = currentCulture === 'en' ? "WAITING FOR HOST..." : "بانتظار المضيف...";
+                dcBtn.classList.add("opacity-50", "cursor-not-allowed");
+            }
+            if (marvelBtn) {
+                marvelBtn.disabled = true;
+                marvelBtn.querySelector('.text-lg').innerText = currentCulture === 'en' ? "WAITING FOR HOST..." : "بانتظار المضيف...";
+                marvelBtn.classList.add("opacity-50", "cursor-not-allowed");
+            }
+            
+            initPeerSystem(null, () => {
+                activeConnection = peerInstance.connect(targetId, { reliable: true });
+                setupNetworkTrafficChannels();
+            });
+        }
+
+        function setupNetworkTrafficChannels() {
+            activeConnection.on('open', () => {
+                setNetworkDisplayConnected();
+                activeConnection.send({ type: "HELLO_IDENTITY", user: localPlayerUser });
+                if (multiplayerRole === "host") {
+                    activeConnection.send({ type: "INIT_SYNC", universe: activeUniverseKey, mode: gameMode, poolIds: currentPool.map(c=>c.id), user: localPlayerUser });
+                }
+            });
+            
+            activeConnection.on('data', (data) => {
+                if(data.user && !roomCompetitorsData[data.user]) {
+                    roomCompetitorsData[data.user] = { progress: 0, score: null, finished: false, displayScore: null };
+                }
+                
+                if (data.type === "HELLO_IDENTITY") {
+                    roomCompetitorsData[data.user] = { progress: 0, score: null, finished: false, displayScore: null };
+                    activeConnection.send({ type: "RESPOND_IDENTITY", user: localPlayerUser, dataState: roomCompetitorsData });
+                } else if (data.type === "RESPOND_IDENTITY") {
+                    Object.assign(roomCompetitorsData, data.dataState);
+                } else if (data.type === "LOBBY_STATE_UPDATE") {
+                    setGameMode(data.mode);
+                } else if (data.type === "INIT_SYNC") {
+                    setGameMode(data.mode);
+                    selectUniverse(data.universe, false);
+                    if (data.mode !== 'blitz') syncPoolFromRemoteIds(data.poolIds);
+                } else if (data.type === "UNIVERSE_CHANGE") {
+                    setGameMode(data.mode);
+                    selectUniverse(data.universe, false);
+                } else if (data.type === "FIELD_RESET") {
+                    resetGameField(false, data.clearAll);
+                    if (gameMode !== 'blitz') syncPoolFromRemoteIds(data.currentPoolIds);
+                } else if (data.type === "START_BLITZ_ROUND") {
+                    if (gameMode === 'blitz') {
+                        blitzRoundActive = true;
+                        triggerBlitzTimer();
+                        renderPoolGrid();
+                        renderSlotsMatrix();
+                    }
+                } else if (data.type === "COMMIT_HERO") {
+                    if(roomCompetitorsData[data.user]) {
+                        roomCompetitorsData[data.user].progress = data.progress || 0;
+                    }
+                    if (gameMode !== 'blitz') syncPoolFromRemoteIds(data.currentPoolIds);
+                } else if (data.type === "BANS_READY") {
+                    opponentBans = data.bans || [];
+                    opponentBansReady = true;
+                    checkIfBothBansReady();
+                } else if (data.type === "DRAFT_COMPLETE") {
+                    opponentFinalSlots = data.finalSlots || {};
+                    opponentDraftReadyForSteal = true;
+                    checkIfDraftsReadyForSteal();
+                } else if (data.type === "STEALS_READY") {
+                    opponentSteals = data.steals || [];
+                    opponentStealsReady = true;
+                    checkIfBothStealsReady();
+                } else if (data.type === "SCORE_SYNC") {
+                    if(roomCompetitorsData[data.user]) {
+                        roomCompetitorsData[data.user].score = data.score;
+                        roomCompetitorsData[data.user].finished = true;
+                    }
+                    checkAndExecuteAutoRoundMigration();
+                } else if (data.type === "TRIGGER_AUTO_NEW_ROUND") {
+                    if(gameMode === 'sabotage') {
+                        openBanPhase();
+                    } else {
+                        executeAutoRoundReset();
+                    }
+                }
+                refreshScoreboardDisplay();
+            });
+            
+            activeConnection.on('close', () => {
+                setNetworkDisplayDisconnected();
+            });
+        }
+
+        function syncPoolFromRemoteIds(ids) {
+            if(!ids || gameMode === 'blitz') return; 
+            const db = databases[activeUniverseKey];
+            currentPool = ids.map(id => db.find(c => c.id === id)).filter(Boolean);
+            renderPoolGrid();
+            renderSlotsMatrix();
+        }
+
+        function setNetworkDisplayConnected() {
+            document.getElementById("sync-dot").className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500";
+            document.getElementById("sync-ping").className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
+            document.getElementById("network-status-text").innerText = currentCulture === "en" ? `SYNCHRONIZED ACTIVE RUNROOM` : "تم المزامنة والربط بنجاح";
+        }
+
+        function setNetworkDisplayDisconnected() {
+            multiplayerRole = "local";
+            activeConnection = null;
+            document.getElementById("sync-dot").className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-600";
+            document.getElementById("sync-ping").className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-500 opacity-75";
+            document.getElementById("network-status-text").innerText = currentCulture === "en" ? "MULTIPLAYER DISCONNECTED" : "وضع اللعب الجماعي غير متصل";
+        }
+
+        window.onload = () => {
+            setGameMode('standard');
+            regenerateFilteredPool();
+            renderSlotsMatrix();
+        };
+    </script>
+</body>
+</html>
